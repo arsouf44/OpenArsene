@@ -9348,6 +9348,7 @@ function saveGame() {
       fossils: G.fossils || [],
       meteorites: G.meteorites || [],
       meteoritesSold: G.meteoritesSold || 0,
+      museumVisited: G.museumVisited || false,
       lastMeteoriteSpawn: G.lastMeteoriteSpawn || 0,
       collectState: G.collectState || {},
       trainerStates,
@@ -9405,6 +9406,7 @@ function loadGame() {
     G.fossils = save.fossils || [];
     G.meteorites = save.meteorites || [];
     G.meteoritesSold = save.meteoritesSold || 0;
+    G.museumVisited = save.museumVisited || false;
     G.lastMeteoriteSpawn = save.lastMeteoriteSpawn || 0;
     G.collectState = save.collectState || {};
     // Restore trainer defeated states
@@ -9525,8 +9527,9 @@ function startGame(continueGame=false) {
     G.meteorites = [];
     G.meteoritesSold = 0;
     G.collectState = {};
-    // Give starter pokemon
+    // Give starter pokemon (compté dans l'Arsédex)
     G.team.push(makePokemon('pikachu', 5));
+    G.caught.pikachu = 1;
     ensureMapCollectibles(G.currentMap);
     saveGame();
     // Start intro dialog
@@ -10335,7 +10338,7 @@ const ZONES3D = {
       '#..............',
       '#..C....M....#',
       '#....##......#',
-      '#T...##...T..#',
+      '#T...#....T..#',
       '######X#######',
     ],
     decor: [ { x: 3.5, y: 7.5, kind: 'icicle', scale: 0.85 }, { x: 12.4, y: 9.5, kind: 'icicle', scale: 0.7 }, { x: 9.5, y: 3.5, kind: 'icicle', scale: 0.9 } ],
