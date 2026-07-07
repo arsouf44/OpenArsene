@@ -3022,6 +3022,11 @@ const MAPS = {
         "Psst ! Il y a une pyramide secrète au fond du désert, côté est.",
         "Une créature y sommeille depuis des siècles !"
       ]},
+      { x: 6, y: 7, name: '🏜️ Caverne aux Échos', sprite: '🕳️', enters3D:'z_cave_echo', dialog:[
+        "Le vent chante dans cette caverne de grès...",
+        "Les nomades y ont vu tomber des météores.",
+        "(Vue 3D : ↑ avancer · ←→ tourner · ESPACE ramasser)"
+      ]},
       { x: 20, y: 16, name: 'Technicien', sprite: '🔧', dialog:[
         "Un vieux labo abandonné est ici dans le désert...",
         "Le Prof. Vex y a disparu il y a des années.",
@@ -3160,13 +3165,15 @@ const MAPS = {
       ]},
       { x: 10, y: 12, name: 'Dr. Fossilis', sprite: '👩‍🔬', dialog:[
         "Je suis la Directrice du Musée Fossilis !",
-        "Nos recherches vont révolutionner la compréhension des ArséMons.",
-        "Revenez après avoir vaincu Karnak — j'ai un fossile pour vous !"
+        "Nous EXPOSONS les fossiles ici — mais pour les réanimer,",
+        "il faut le Laboratoire de Paléogénomique de la Citadelle Finale.",
+        "C'est le dernier niveau du continent... bon courage !"
       ]},
-      { x: 9, y: 8, name: '🏛️ Galerie 3D', sprite: '🚪', museumDoor:true, dialog:[
-        "Entrée de la grande galerie immersive.",
-        "Étage 1 : fossiles · Étage 2 : météorites · Sous-sol : laboratoire.",
-        "Utilise l'ascenseur (L) pour changer d'étage."
+      { x: 9, y: 8, name: '🏛️ Grande Galerie 3D', sprite: '🚪', museumDoor:true, dialog:[
+        "Entrée de la Grande Galerie immersive du musée.",
+        "Rez-de-chaussée : exposition des fossiles.",
+        "Étage : exposition des météorites (visuels grandeur nature).",
+        "Prends l'escalier au centre pour monter !"
       ]},
       { x: 11, y: 8, name: 'Acheteur de Météorites', sprite: '🧑‍💼', meteoriteSeller:true, dialog:[
         "J'achète vos météorites au gramme, selon leur rareté !"
@@ -3218,6 +3225,11 @@ const MAPS = {
       { x: 3, y: 12, name: 'Villageois', sprite: '👤', dialog:[
         "Psst ! Dans la partie est de la jungle, il y a une grotte de cristal.",
         "Elle mène à Chlorovern, légendaire végétal endormi depuis des ères."
+      ]},
+      { x: 5, y: 6, name: '🌴 Grotte Luxuriante', sprite: '🕳️', enters3D:'z_cave_jungle', dialog:[
+        "Une caverne moussue s'ouvre sous les racines géantes...",
+        "Des météorites y scintillent dans la pénombre verte.",
+        "(Vue 3D : ↑ avancer · ←→ tourner · ESPACE ramasser)"
       ]},
     ],
     doors: [
@@ -3452,6 +3464,11 @@ const MAPS = {
         "Le légendaire des ténèbres absolues... redoutable.",
         "Cherche dans le coin inférieur gauche."
       ]},
+      { x: 6, y: 7, name: '🌑 Failles de l\'Abîme', sprite: '🕳️', enters3D:'z_cave_abyss', dialog:[
+        "Une faille d'obsidienne s'ouvre sur le néant...",
+        "Des cristaux violets y pulsent d'une lumière étrange.",
+        "(Vue 3D : ↑ avancer · ←→ tourner · ESPACE ramasser)"
+      ]},
     ],
     doors: [
       { x: 12, y: 25, dest: 'l5_city', spawnX: 12, spawnY: 2 },
@@ -3483,6 +3500,11 @@ const MAPS = {
         "Seuls 7 ont atteint cette citadelle depuis sa fondation.",
         "Arceus lui-même veille sur ces murs depuis le sommet.",
         "Si tu le captures, tu seras le Grand Champion !"
+      ]},
+      { x: 26, y: 12, name: '🧬 Labo de Paléogénomique', sprite: '🚪', enters3D:'z_lab_paleo', dialog:[
+        "Le Laboratoire de Génétique et de Paléogénomique de la Citadelle.",
+        "Le Prof. Hélix y réanime les fossiles en ArséMons vivants (Nv.25).",
+        "(Vue 3D : ↑ avancer · ←→ tourner · ESPACE interagir)"
       ]},
     ],
     doors: [
@@ -3998,121 +4020,6 @@ const MAPS = {
     tiles: buildNullZone()
   },
 
-  // ─── GROTTES & MONTAGNE 2D (fossiles + météorites) ───
-  cave_fossil: {
-    name: '⛏️ Grotte Cachée',
-    bgColor: '#1a120a',
-    spawn: { x: 11, y: 24 },
-    encounters: [
-      { id: 'machoc', rate: 0.5, level: [10,16] },
-      { id: 'nosferapti', rate: 0.5, level: [10,16] }
-    ],
-    npcs: [
-      { x: 18, y: 6, name: 'Spéléologue', sprite: '🧑‍🔬', dialog:[
-        "Cette grotte recèle un fossile très ancien.",
-        "Approche-toi de la dalle et appuie sur ESPACE pour le ramasser !",
-        "On trouve parfois des météorites au fond..."
-      ]}
-    ],
-    collectibles: [
-      { x: 21, y: 4, kind:'fossil', species:'fossilraptor' },
-      { x: 8, y: 5, kind:'meteorite' },
-      { x: 24, y: 18, kind:'meteorite' }
-    ],
-    doors: [
-      { x: 11, y: 25, dest:'l0_forest', spawnX:7, spawnY:4 },
-      { x: 12, y: 25, dest:'l0_forest', spawnX:7, spawnY:4 }
-    ],
-    tiles: buildCave()
-  },
-  cave_ice: {
-    name: '❄️ Caverne de Glace',
-    bgColor: '#0a1820',
-    spawn: { x: 11, y: 24 },
-    encounters: [
-      { id: 'carapuce', rate: 0.5, level: [12,18] },
-      { id: 'nosferalto', rate: 0.5, level: [12,18] }
-    ],
-    npcs: [
-      { x: 6, y: 6, name: 'Glaciologue', sprite: '🧊', dialog:[
-        "Le froid a préservé un fossile ailé dans la glace.",
-        "Et des météorites scintillent dans les parois !"
-      ]}
-    ],
-    collectibles: [
-      { x: 9, y: 5, kind:'fossil', species:'fossilailé' },
-      { x: 22, y: 6, kind:'meteorite' },
-      { x: 6, y: 18, kind:'meteorite' },
-      { x: 26, y: 20, kind:'meteorite' }
-    ],
-    doors: [
-      { x: 11, y: 25, dest:'l2_lake', spawnX:6, spawnY:5 },
-      { x: 12, y: 25, dest:'l2_lake', spawnX:6, spawnY:5 }
-    ],
-    tiles: buildCave()
-  },
-  mont_meteor: {
-    name: '⛰️ Sentier des Météores',
-    bgColor: '#2a2218',
-    spawn: { x: 11, y: 24 },
-    encounters: [
-      { id: 'salamèche', rate: 0.5, level: [14,20] },
-      { id: 'roucool', rate: 0.5, level: [14,20] }
-    ],
-    npcs: [
-      { x: 6, y: 6, name: 'Astronome', sprite: '🔭', dialog:[
-        "Les météores tombent souvent sur cette crête.",
-        "Ramasse-les et vends-les au Musée — certaines valent une fortune !",
-        "Un fossile cuirassé gît aussi par ici."
-      ]}
-    ],
-    collectibles: [
-      { x: 20, y: 4, kind:'fossil', species:'fossilcuirasse' },
-      { x: 7, y: 5, kind:'meteorite' },
-      { x: 24, y: 7, kind:'meteorite' },
-      { x: 5, y: 16, kind:'meteorite' },
-      { x: 18, y: 18, kind:'meteorite' },
-      { x: 28, y: 20, kind:'meteorite' }
-    ],
-    doors: [
-      { x: 11, y: 25, dest:'l2_mountain', spawnX:7, spawnY:5 },
-      { x: 12, y: 25, dest:'l2_mountain', spawnX:7, spawnY:5 }
-    ],
-    tiles: buildMountain()
-  },
-  // ─── MUSÉE 2D : fossiles, météorites, laboratoire ───
-  museum_hall: {
-    name: '🏛️ Grand Musée ArséMon',
-    bgColor: '#2a2620',
-    spawn: { x: 12, y: 23 },
-    npcs: [
-      { x: 6, y: 6, name: '🦴 Galerie Fossiles', sprite: '🦴', museumExhibit:'fossil', dialog:[
-        "Galerie des fossiles préhistoriques.",
-        "Raptorios, Cuirassaurus et Aéroptéryx y sont exposés."
-      ]},
-      { x: 12, y: 5, name: '☄️ Galerie Météorites', sprite: '☄️', museumExhibit:'meteorite', dialog:[
-        "Galerie des météorites : lunaires, martiennes et plus encore.",
-        "Approche pour admirer chaque spécimen en détail."
-      ]},
-      { x: 18, y: 6, name: '🧬 Laboratoire', sprite: '🧬', labStation:true, dialog:[
-        "Laboratoire de paléogénomique.",
-        "Nous pouvons réanimer tes fossiles en ArséMon vivants !"
-      ]},
-      { x: 24, y: 12, name: 'Acheteur de Météorites', sprite: '🧑‍💼', meteoriteSeller:true, dialog:[
-        "J'achète vos météorites au gramme selon leur rareté !"
-      ]},
-      { x: 12, y: 12, name: 'Dr. Fossilis', sprite: '👩‍🔬', dialog:[
-        "Bienvenue au Grand Musée !",
-        "Étage fossiles à gauche, météorites au centre, laboratoire à droite.",
-        "L'acheteur de météorites se tient près du comptoir est."
-      ]}
-    ],
-    doors: [
-      { x: 12, y: 25, dest:'museum_l3', spawnX:7, spawnY:22 },
-      { x: 13, y: 25, dest:'museum_l3', spawnX:7, spawnY:22 }
-    ],
-    tiles: buildMuseumHall()
-  }
 };
 
 // ==================== MAP BUILDERS ====================
@@ -6843,15 +6750,15 @@ function checkInteraction() {
         openFusionPanel();
         return;
       }
-      // Entrée vers une grotte/montagne 2D
+      // Entrée vers une zone 3D (grottes, montagne, laboratoire)
       if(npc.enters3D) {
-        const dest = { cave_cachee:'cave_fossil', cave_profonde:'cave_ice', mont_3d:'mont_meteor' }[npc.enters3D] || npc.enters3D;
-        showDialog(npc.name, npc.dialog || ['Tu pénètres dans les profondeurs...'], () => transitionToMap(dest, 11, 24));
+        const dest = { cave_cachee:'z_cave_cachee', cave_profonde:'z_cave_glace', mont_3d:'z_mont_meteor' }[npc.enters3D] || npc.enters3D;
+        showDialog(npc.name, npc.dialog || ['Tu pénètres dans les profondeurs...'], () => Ray3D.enter(dest));
         return;
       }
-      // Entrée du grand musée 2D
+      // Entrée de la Grande Galerie 3D du musée
       if(npc.museumDoor) {
-        showDialog(npc.name, npc.dialog || ['Bienvenue au Grand Musée ArséMon !'], () => transitionToMap('museum_hall', 12, 23));
+        showDialog(npc.name, npc.dialog || ['Bienvenue au Grand Musée ArséMon !'], () => Ray3D.enter('z_musee_rdc'));
         return;
       }
       // Galerie d'exposition (fossiles / météorites)
@@ -7234,6 +7141,17 @@ function startBattle(wildPoke) {
 
 function updateBattleBg() {
   const bg = document.getElementById('battle-bg');
+  // En zone 3D : fond assorti à la zone
+  if(typeof Ray3D !== 'undefined' && Ray3D.active) {
+    const z = Ray3D.active;
+    if(z === 'z_mont_meteor') bg.style.background = 'linear-gradient(to bottom, #7fb2e8 0%, #a8cdf0 45%, #8a7a62 45%, #6a5a46 75%, #4a3e30 100%)';
+    else if(z === 'z_cave_glace') bg.style.background = 'linear-gradient(to bottom, #0a1820 0%, #16303e 55%, #24506a 55%, #183648 100%)';
+    else if(z === 'z_cave_abyss') bg.style.background = 'linear-gradient(to bottom, #030208 0%, #0a0618 55%, #140c2a 55%, #0a0616 100%)';
+    else if(z === 'z_cave_jungle') bg.style.background = 'linear-gradient(to bottom, #04140a 0%, #0a2410 55%, #143a1a 55%, #0a2410 100%)';
+    else if(z === 'z_cave_echo') bg.style.background = 'linear-gradient(to bottom, #2a1c0a 0%, #4a3416 55%, #6a4c22 55%, #4a3416 100%)';
+    else bg.style.background = 'linear-gradient(to bottom, #1a0f05 0%, #1a0f05 60%, #2a1a0a 60%, #2a1a0a 80%, #3a2a1a 80%)';
+    return;
+  }
   const m = G.currentMap || '';
   // Use map's custom battleBg if defined
   const currentMapData = MAPS[m];
@@ -8182,7 +8100,7 @@ function showNextDialog() {
 
 function closeDialog() {
   document.getElementById('dialog-box').className = '';
-  G.state = 'explore';
+  G.state = Ray3D.active ? 'explore3d' : 'explore';
   if(G.dialogCallback) { G.dialogCallback(); G.dialogCallback=null; }
 }
 
@@ -8237,7 +8155,7 @@ function buyItem(key) {
 
 function closeShop() {
   document.getElementById('shop-panel').classList.remove('active');
-  G.state = 'explore';
+  G.state = Ray3D.active ? 'explore3d' : 'explore';
   saveGame();
 }
 
@@ -8258,7 +8176,7 @@ function healAllPokemon() {
 
 function closeCenter() {
   document.getElementById('center-panel').classList.remove('active');
-  G.state = 'explore';
+  G.state = Ray3D.active ? 'explore3d' : 'explore';
   saveGame();
 }
 
@@ -8274,7 +8192,7 @@ function openPoches() {
 
 function closePoches() {
   document.getElementById('poches-panel').style.display = 'none';
-  G.state = 'explore';
+  G.state = Ray3D.active ? 'explore3d' : 'explore';
 }
 
 function switchPochesTab(tab) {
@@ -8936,14 +8854,14 @@ function openPokedex() {
 
 function closePokedex() {
   document.getElementById('pokedex-panel').classList.remove('active');
-  G.state = 'explore';
+  G.state = Ray3D.active ? 'explore3d' : 'explore';
 }
 
 // ==================== HUD ====================
 function updateHUD() {
   document.getElementById('hud-money').textContent = `🪙 ${G.money}Ⱥ`;
   const map = MAPS[G.currentMap];
-  let zoneName = map ? map.name : '';
+  let zoneName = (Ray3D.active && Ray3D.zoneName) ? Ray3D.zoneName : (map ? map.name : '');
   if(G.hasSurf) zoneName += ' 🏄';
   if(G.fusionCombatsLeft > 0) zoneName += ` ⚗️x${G.fusionCombatsLeft}`;
   document.getElementById('hud-level-name').textContent = zoneName;
@@ -9008,6 +8926,13 @@ document.addEventListener('keydown', e => {
     return;
   }
 
+  if(G.state==='explore3d') {
+    if(e.key===' '||e.key==='e'||e.key==='E'||e.key==='Enter') { e.preventDefault(); Ray3D.interact(); return; }
+    if(e.key==='p'||e.key==='P') { e.preventDefault(); openPokedex(); return; }
+    if(e.key==='i'||e.key==='I') { e.preventDefault(); openPoches(); return; }
+    return;
+  }
+
   if(G.state==='explore') {
     // INTERACTION : Espace / E / Entrée (parler, ramasser, portes)
     if(e.key===' '||e.key==='e'||e.key==='E'||e.key==='Enter') { e.preventDefault(); checkInteraction(); return; }
@@ -9049,6 +8974,8 @@ function gameLoop(timestamp) {
   if(G.state==='explore') {
     update(dt);
     render();
+  } else if(G.state==='explore3d') {
+    Ray3D.frame(Math.min(50, dt||16));
   } else if(G.state==='battle') {
     // Battle screen is an HTML overlay, world canvas not needed
     // But keep cameraX/Y fresh for after battle
@@ -9056,7 +8983,8 @@ function gameLoop(timestamp) {
     // nothing
   } else {
     // dialog, shop, center, pokedex, poches, transition
-    render(); // keep world visible under overlays
+    if(Ray3D.active) Ray3D.render();   // vue 3D figée sous les panneaux
+    else render(); // keep world visible under overlays
   }
 
   requestAnimationFrame(gameLoop);
@@ -9438,9 +9366,10 @@ fitGameToScreen();
   if(aBtn) {
     const act = e => {
       e.preventDefault();
-      if(G.state === 'title') { startGame(); return; }
+      if(G.state === 'title') { startGame(!!localStorage.getItem(SAVE_KEY)); return; }
       if(G.state === 'dialog') { showNextDialog(); return; }
       if(G.state === 'explore') { checkInteraction(); return; }
+      if(G.state === 'explore3d') { Ray3D.interact(); return; }
     };
     aBtn.addEventListener('touchstart', act, {passive:false});
     aBtn.addEventListener('click', act);
@@ -9489,7 +9418,7 @@ function openFusionPanel() {
 
 function closeFusionPanel() {
   document.getElementById('fusion-panel').style.display = 'none';
-  G.state = 'explore';
+  G.state = Ray3D.active ? 'explore3d' : 'explore';
 }
 
 function renderFusionPanel() {
@@ -9615,7 +9544,1214 @@ const MeteoriteArt = (() => {
   return { render, canvas:(id,size=120)=>render(id,size), dataURL:(id,size=120)=>render(id,size).toDataURL() };
 })();
 
+// ==================== MOTEUR 3D RAYCASTING (grottes, musée, laboratoire) ====================
+// Rendu software texturé : murs (DDA), sol/plafond par ligne, ciel extérieur,
+// sprites billboards avec z-buffer, brouillard de distance, vue 3e personne.
+// Résolution interne 384x288 upscalée x2 : pixelisé mais ultra détaillé.
+
+const R3W = 384, R3H = 288;
+const R3FOV = Math.PI / 3;
+
+// ---------- Textures procédurales 64x64 ----------
+const Tex3D = (() => {
+  const S = 64;
+  const cache = new Map();
+  function hash2(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2246822519) | 0; h = (h ^ (h >> 13)) * 1274126177 | 0; return ((h ^ (h >> 16)) >>> 0) / 4294967296; }
+  function vnoise(x, y, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s), c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y, s, oct) { let sum = 0, amp = 0.5, f = 1; for (let i = 0; i < oct; i++) { sum += amp * vnoise(x * f, y * f, s + i * 7); amp *= 0.5; f *= 2; } return sum; }
+  function pack(r, g, b) { return (255 << 24) | (b << 16) | (g << 8) | r; }
+  function cl(v) { return v < 0 ? 0 : v > 255 ? 255 : v | 0; }
+
+  const makers = {
+    rock(x, y) {
+      const n = fbm(x / 9, y / 7, 11, 4);
+      const strata = Math.sin(y * 0.35 + fbm(x / 16, y / 16, 3, 2) * 5) * 0.5 + 0.5;
+      let r = 66 + n * 62 + strata * 20, g = 50 + n * 46 + strata * 13, b = 34 + n * 32 + strata * 9;
+      const crack = fbm(x / 5, y / 5, 77, 3);
+      if (crack > 0.66) { r *= 0.42; g *= 0.42; b *= 0.42; }
+      if (hash2(x, y, 5) > 0.982) { r += 80; g += 70; b += 50; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    rockmoss(x, y) {
+      const base = makers.rock(x, y);
+      const m = fbm(x / 6, y / 6, 41, 3);
+      if (m > 0.58) { const k = Math.min(1, (m - 0.58) * 2.4); return pack(cl((base & 255) * (1 - k) + 34 * k), cl(((base >> 8) & 255) * (1 - k) + 105 * k), cl(((base >> 16) & 255) * (1 - k) + 44 * k)); }
+      return base;
+    },
+    ice(x, y) {
+      const n = fbm(x / 8, y / 10, 21, 4);
+      const vein = Math.abs(Math.sin(x * 0.22 + y * 0.13 + n * 6));
+      let r = 118 + n * 62 + vein * 30, g = 168 + n * 52 + vein * 30, b = 214 + n * 36 + vein * 20;
+      const crack = fbm(x / 4, y / 4, 91, 3);
+      if (crack > 0.72) { r *= 0.58; g *= 0.66; b *= 0.85; }
+      if (hash2(x, y, 8) > 0.978) { r = 240; g = 250; b = 255; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    crystal(x, y) {
+      const facet = ((Math.floor((x + y * 0.6) / 9) + Math.floor((y - x * 0.4) / 8)) % 3 + 3) % 3;
+      const n = fbm(x / 7, y / 7, 33, 3);
+      const base = [[150, 80, 220], [110, 50, 190], [190, 130, 250]][facet];
+      let r = base[0] + n * 42, g = base[1] + n * 36, b = base[2] + n * 26;
+      if (hash2(x, y, 13) > 0.968) { r = 245; g = 220; b = 255; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    sandstone(x, y) {
+      const n = fbm(x / 10, y / 6, 55, 4);
+      const strata = Math.sin(y * 0.5 + n * 3) * 0.5 + 0.5;
+      let r = 172 + n * 52 + strata * 24, g = 130 + n * 42 + strata * 17, b = 78 + n * 27 + strata * 9;
+      if (fbm(x / 5, y / 5, 66, 2) > 0.7) { r *= 0.68; g *= 0.68; b *= 0.68; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    obsidian(x, y) {
+      const n = fbm(x / 7, y / 7, 99, 4);
+      let r = 24 + n * 28, g = 18 + n * 24, b = 38 + n * 44;
+      const vein = fbm(x / 4, y / 12, 123, 3);
+      if (vein > 0.64) { r += 66 * (vein - 0.64) * 3; b += 150 * (vein - 0.64) * 3; }
+      if (hash2(x, y, 31) > 0.988) { r = 170; g = 130; b = 255; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    marble(x, y) {
+      const n = fbm(x / 12, y / 12, 61, 4);
+      const vein = Math.abs(Math.sin((x + y * 1.7) * 0.09 + fbm(x / 9, y / 9, 71, 3) * 7));
+      let r = 210 + n * 26 - vein * 48, g = 204 + n * 24 - vein * 44, b = 194 + n * 22 - vein * 38;
+      if (y < 4 || y >= 60) { r = 176; g = 136; b = 54; }
+      else if (y < 6 || y >= 58) { r = 214; g = 176; b = 88; }
+      if ((y === 5 || y === 57) && (x % 8 < 4)) { r = 242; g = 208; b = 112; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    museumfresque(x, y) {
+      // marbre avec cadre doré et fresque centrale (squelette stylisé)
+      const base = makers.marble(x, y);
+      if (x > 10 && x < 54 && y > 12 && y < 52) {
+        if (x < 13 || x > 51 || y < 15 || y > 49) return pack(190, 152, 70);
+        // fond de fresque sombre + arête fossile
+        const inX = (x - 32) / 18, inY = (y - 32) / 15;
+        const spine = Math.abs(inY - Math.sin(inX * 2.2) * 0.4);
+        if (spine < 0.09) return pack(226, 214, 186);
+        if (spine < 0.2 && ((x + y) % 5 < 2)) return pack(198, 186, 158);
+        return pack(74, 60, 46);
+      }
+      return base;
+    },
+    labwall(x, y) {
+      const panel = (Math.floor(x / 16) + Math.floor(y / 16)) % 2;
+      const n = fbm(x / 9, y / 9, 141, 3);
+      let r = 60 + panel * 14 + n * 22, g = 80 + panel * 16 + n * 24, b = 98 + panel * 18 + n * 26;
+      if (x % 16 === 0 || y % 16 === 0) { r *= 0.55; g *= 0.55; b *= 0.55; }
+      if (y >= 28 && y <= 34 && x % 32 > 4 && x % 32 < 28) {
+        const pr = 1 - Math.abs(y - 31) / 4; r = cl(40 + 30 * pr); g = cl(190 * pr + 60); b = cl(220 * pr + 70);
+      }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    labscreen(x, y) {
+      // écran d'ADN : double hélice sur fond sombre
+      const n = fbm(x / 9, y / 9, 151, 2);
+      let r = 8 + n * 14, g = 20 + n * 20, b = 26 + n * 22;
+      const t = y / 64 * Math.PI * 3;
+      const h1 = 32 + Math.sin(t) * 16, h2 = 32 - Math.sin(t) * 16;
+      if (Math.abs(x - h1) < 2.2 || Math.abs(x - h2) < 2.2) { r = 40; g = 230; b = 170; }
+      if (y % 8 === 0 && x > Math.min(h1, h2) && x < Math.max(h1, h2)) { r = 30; g = 140; b = 110; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    cavefloor(x, y) {
+      const n = fbm(x / 8, y / 8, 171, 4);
+      let r = 56 + n * 48, g = 43 + n * 37, b = 30 + n * 26;
+      if (hash2(x, y, 19) > 0.965) { r += 44; g += 40; b += 28; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    icefloor(x, y) {
+      const n = fbm(x / 9, y / 9, 181, 4);
+      return pack(cl(98 + n * 58), cl(140 + n * 58), cl(180 + n * 48));
+    },
+    mossfloor(x, y) {
+      const n = fbm(x / 7, y / 7, 186, 4);
+      const m = fbm(x / 5, y / 5, 189, 3);
+      if (m > 0.55) return pack(cl(30 + n * 30), cl(90 + n * 50), cl(36 + n * 28));
+      return pack(cl(52 + n * 40), cl(46 + n * 34), cl(30 + n * 24));
+    },
+    sandfloor(x, y) {
+      const n = fbm(x / 9, y / 5, 196, 4);
+      const rip = Math.sin(y * 0.7 + n * 4) * 0.5 + 0.5;
+      return pack(cl(176 + n * 40 + rip * 18), cl(136 + n * 32 + rip * 12), cl(84 + n * 22 + rip * 6));
+    },
+    obsfloor(x, y) {
+      const n = fbm(x / 8, y / 8, 201, 4);
+      let r = 26 + n * 22, g = 22 + n * 20, b = 38 + n * 30;
+      if (hash2(x, y, 23) > 0.985) { r = 130; g = 100; b = 220; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    mountainfloor(x, y) {
+      const n = fbm(x / 7, y / 7, 191, 4);
+      let r = 100 + n * 56, g = 86 + n * 48, b = 62 + n * 34;
+      if (fbm(x / 4, y / 4, 202, 2) > 0.72) { r *= 0.58; g *= 0.58; b *= 0.58; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    marblefloor(x, y) {
+      const tile = (Math.floor(x / 16) + Math.floor(y / 16)) % 2;
+      const n = fbm(x / 10, y / 10, 211, 3);
+      const v = tile ? 192 : 100;
+      let r = v + n * 24, g = v + n * 22 - tile * 6, b = v + n * 20 - tile * 14;
+      if (x % 16 === 0 || y % 16 === 0) { r *= 0.7; g *= 0.7; b *= 0.7; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    labfloor(x, y) {
+      const n = fbm(x / 8, y / 8, 221, 3);
+      let r = 42 + n * 22, g = 54 + n * 26, b = 64 + n * 30;
+      if ((x % 32 < 2) || (y % 32 < 2)) { r = 30; g = 120; b = 140; }
+      return pack(cl(r), cl(g), cl(b));
+    },
+    caveceil(x, y) {
+      const n = fbm(x / 8, y / 8, 231, 4);
+      return pack(cl(32 + n * 28), cl(26 + n * 22), cl(20 + n * 17));
+    },
+    iceceil(x, y) {
+      const n = fbm(x / 8, y / 8, 241, 4);
+      return pack(cl(62 + n * 42), cl(92 + n * 47), cl(132 + n * 47));
+    },
+    obsceil(x, y) {
+      const n = fbm(x / 8, y / 8, 246, 4);
+      return pack(cl(16 + n * 18), cl(13 + n * 16), cl(26 + n * 26));
+    },
+    marbleceil(x, y) {
+      const n = fbm(x / 12, y / 12, 251, 3);
+      const coff = ((x % 22 < 3) || (y % 22 < 3)) ? 0.6 : 1;
+      const v = 178 + n * 30;
+      return pack(cl(v * coff), cl((v - 8) * coff), cl((v - 22) * coff));
+    },
+    labceil(x, y) {
+      if (x % 32 > 10 && x % 32 < 22 && y % 32 > 10 && y % 32 < 22) return pack(214, 242, 250);
+      const n = fbm(x / 9, y / 9, 261, 3);
+      return pack(cl(48 + n * 20), cl(58 + n * 22), cl(68 + n * 24));
+    },
+  };
+
+  function get(name) {
+    if (cache.has(name)) return cache.get(name);
+    const data = new Uint32Array(S * S);
+    const fn = makers[name] || makers.rock;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) data[y * S + x] = fn(x, y);
+    const t = { data, size: S };
+    cache.set(name, t);
+    return t;
+  }
+  return { get, S };
+})();
+
+// ---------- Sprites 3D (billboards) ----------
+const Sprite3D = (() => {
+  const cache = new Map();
+  function canvasToU32(cv) {
+    const c = cv.getContext('2d');
+    const img = c.getImageData(0, 0, cv.width, cv.height);
+    return { data: new Uint32Array(img.data.buffer), w: cv.width, h: cv.height };
+  }
+  function fromCanvas(key, cv) {
+    if (cache.has(key)) return cache.get(key);
+    const s = canvasToU32(cv);
+    cache.set(key, s);
+    return s;
+  }
+  function make(kind, arg) {
+    const key = kind + ':' + (arg || '');
+    if (cache.has(key)) return cache.get(key);
+    if (kind === 'meteorite') {
+      // vraie météorite pixel-art du type demandé, posée au sol
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const c = cv.getContext('2d');
+      c.fillStyle = 'rgba(255,205,110,0.22)';
+      c.beginPath(); c.arc(32, 46, 19, 0, Math.PI * 2); c.fill();
+      c.imageSmoothingEnabled = false;
+      const spr = MeteoriteArt.render(arg || 'chondriteH', 40);
+      c.drawImage(spr, 12, 22, 40, 40);
+      return fromCanvas(key, cv);
+    }
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    const c = cv.getContext('2d');
+    if (kind === 'stalagmite') {
+      const g = c.createLinearGradient(0, 10, 0, 64);
+      g.addColorStop(0, '#8a7258'); g.addColorStop(1, '#4a3a28');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(32, 6); c.lineTo(44, 64); c.lineTo(20, 64); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.14)';
+      c.beginPath(); c.moveTo(32, 6); c.lineTo(36, 64); c.lineTo(28, 64); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1.5;
+      for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(26 + i * 3, 20 + i * 9); c.lineTo(30 + i * 4, 30 + i * 8); c.stroke(); }
+    } else if (kind === 'icicle') {
+      const g = c.createLinearGradient(0, 10, 0, 64);
+      g.addColorStop(0, '#cfeaff'); g.addColorStop(1, '#5a9ac8');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(32, 4); c.lineTo(42, 64); c.lineTo(22, 64); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.5)';
+      c.beginPath(); c.moveTo(30, 4); c.lineTo(34, 64); c.lineTo(28, 64); c.closePath(); c.fill();
+    } else if (kind === 'crystalcluster') {
+      const cols = ['#b57cf0', '#9a5ce0', '#d4a8ff'];
+      [[16, 62, 8, 26], [30, 64, 10, 38], [46, 62, 7, 22]].forEach(([cx, base, w, h], i) => {
+        c.fillStyle = cols[i % 3];
+        c.beginPath(); c.moveTo(cx, base - h); c.lineTo(cx + w, base); c.lineTo(cx - w, base); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.45)';
+        c.beginPath(); c.moveTo(cx, base - h); c.lineTo(cx + w * 0.35, base); c.lineTo(cx, base); c.closePath(); c.fill();
+      });
+    } else if (kind === 'fossilslab') {
+      c.fillStyle = '#7a6a52'; c.fillRect(8, 8, 48, 52);
+      c.fillStyle = '#8d7c62'; c.fillRect(8, 8, 48, 5);
+      c.fillStyle = '#5e5040'; c.fillRect(8, 55, 48, 5);
+      c.strokeStyle = '#463a2c'; c.lineWidth = 2; c.strokeRect(9, 9, 46, 50);
+      // empreinte précise : colonne vertébrale + côtes + crâne + queue
+      c.strokeStyle = '#2e2518'; c.lineWidth = 2; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(16, 46); c.quadraticCurveTo(30, 16, 47, 32); c.stroke();
+      c.lineWidth = 1.3;
+      for (let i = 0; i < 7; i++) {
+        const t = i / 6, bx = 16 + 29 * t, by = 46 + (32 - 46) * t - Math.sin(t * Math.PI) * 13;
+        c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx + 3, by + 5, bx + 2, by + 9); c.stroke();
+      }
+      c.fillStyle = '#2e2518'; c.beginPath(); c.ellipse(46, 30, 4.5, 3.5, 0.4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#7a6a52'; c.beginPath(); c.arc(46.5, 29, 1.4, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#2e2518'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(16, 46); c.quadraticCurveTo(11, 51, 12, 56); c.stroke();
+      c.strokeStyle = 'rgba(40,32,20,0.55)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(8, 20); c.lineTo(16, 24); c.stroke();
+      c.beginPath(); c.moveTo(56, 44); c.lineTo(46, 48); c.stroke();
+      c.globalCompositeOperation = 'destination-over';
+      const gl = c.createRadialGradient(32, 34, 6, 32, 34, 30);
+      gl.addColorStop(0, 'rgba(255,215,120,0.35)'); gl.addColorStop(1, 'rgba(255,215,120,0)');
+      c.fillStyle = gl; c.fillRect(0, 0, 64, 64);
+      c.globalCompositeOperation = 'source-over';
+    } else if (kind === 'torch') {
+      c.fillStyle = '#4a3520'; c.fillRect(29, 30, 6, 30);
+      c.fillStyle = '#6a4a2a'; c.fillRect(29, 30, 2, 30);
+      const g = c.createRadialGradient(32, 22, 2, 32, 24, 16);
+      g.addColorStop(0, '#fff4b0'); g.addColorStop(0.4, '#ffb030'); g.addColorStop(1, 'rgba(255,80,0,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(32, 24, 16, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffdd60';
+      c.beginPath(); c.moveTo(32, 10); c.quadraticCurveTo(40, 22, 32, 30); c.quadraticCurveTo(24, 22, 32, 10); c.fill();
+    } else if (kind === 'lampe') {
+      c.fillStyle = '#38424e'; c.fillRect(30, 18, 4, 44);
+      c.fillStyle = '#232b34'; c.fillRect(28, 58, 8, 6);
+      const g = c.createRadialGradient(32, 12, 2, 32, 13, 13);
+      g.addColorStop(0, '#eafcff'); g.addColorStop(0.5, '#7de0ff'); g.addColorStop(1, 'rgba(60,180,255,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(32, 13, 13, 0, Math.PI * 2); c.fill();
+    } else if (kind === 'pedestal') {
+      c.fillStyle = '#b8ad98'; c.fillRect(20, 30, 24, 30);
+      c.fillStyle = '#d8cdb8'; c.fillRect(16, 26, 32, 6);
+      c.fillStyle = '#cabfa8'; c.fillRect(16, 58, 32, 6);
+      c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(40, 32, 4, 26);
+      c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(20, 32, 3, 26);
+    } else if (kind === 'stairsUp' || kind === 'stairsDown') {
+      c.fillStyle = '#9a8f7a';
+      for (let i = 0; i < 6; i++) c.fillRect(10 + i * 2, 54 - i * 8, 44 - i * 4, 8);
+      c.fillStyle = 'rgba(255,255,255,0.25)';
+      for (let i = 0; i < 6; i++) c.fillRect(10 + i * 2, 54 - i * 8, 44 - i * 4, 2);
+      c.fillStyle = '#f5d34d'; c.font = 'bold 14px sans-serif'; c.textAlign = 'center';
+      c.fillText(kind === 'stairsUp' ? '▲' : '▼', 32, 16);
+    } else if (kind === 'exitdoor') {
+      c.fillStyle = 'rgba(90,255,170,0.22)'; c.fillRect(12, 4, 40, 60);
+      c.fillStyle = '#0c3a26'; c.fillRect(16, 8, 32, 56);
+      const g = c.createLinearGradient(0, 8, 0, 64);
+      g.addColorStop(0, '#7dffc8'); g.addColorStop(1, '#0f8a58');
+      c.fillStyle = g; c.fillRect(19, 11, 26, 53);
+      c.fillStyle = '#04160e'; c.font = 'bold 10px monospace'; c.textAlign = 'center';
+      c.fillText('SORTIE', 32, 40);
+    } else if (kind === 'labmachine') {
+      // séquenceur de paléogénomique : cuve + console
+      c.fillStyle = '#2a3a46'; c.fillRect(10, 26, 44, 36);
+      c.fillStyle = '#1a262e'; c.fillRect(10, 58, 44, 6);
+      // cuve vitrée avec liquide
+      const g = c.createLinearGradient(0, 6, 0, 40);
+      g.addColorStop(0, 'rgba(120,255,210,0.9)'); g.addColorStop(1, 'rgba(20,140,110,0.9)');
+      c.fillStyle = g; c.fillRect(20, 6, 24, 26);
+      c.strokeStyle = '#9adfd0'; c.lineWidth = 2; c.strokeRect(20, 6, 24, 26);
+      // bulles
+      c.fillStyle = 'rgba(255,255,255,0.7)';
+      [[26, 12, 1.5], [34, 20, 2], [30, 26, 1.2], [38, 10, 1.4]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); });
+      // squelette suspendu dans la cuve
+      c.strokeStyle = 'rgba(240,235,220,0.85)'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(28, 12); c.quadraticCurveTo(32, 20, 30, 28); c.stroke();
+      c.beginPath(); c.arc(28, 11, 2.2, 0, Math.PI * 2); c.stroke();
+      // console
+      c.fillStyle = '#10c0a0'; c.fillRect(14, 34, 12, 8);
+      c.fillStyle = '#0a3a44'; c.fillRect(15, 35, 10, 6);
+      c.fillStyle = '#30ffd0'; c.fillRect(16, 37, 3, 1); c.fillRect(16, 39, 6, 1);
+      c.fillStyle = '#e04040'; c.beginPath(); c.arc(46, 38, 2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#f5d34d'; c.beginPath(); c.arc(46, 44, 2, 0, Math.PI * 2); c.fill();
+    } else if (kind === 'curator') {
+      // conservateur du musée (personnage pixel)
+      c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(32, 61, 11, 3, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#3a2a5a'; c.fillRect(24, 30, 16, 22); // costume
+      c.fillStyle = '#2a1e42'; c.fillRect(24, 50, 7, 12); c.fillRect(33, 50, 7, 12);
+      c.fillStyle = '#e8b88a'; c.fillRect(26, 16, 12, 13); // tête
+      c.fillStyle = '#5a4a3a'; c.fillRect(25, 13, 14, 6); // cheveux
+      c.fillStyle = '#fff'; c.fillRect(28, 21, 3, 2); c.fillRect(34, 21, 3, 2);
+      c.fillStyle = '#000'; c.fillRect(29, 22, 1, 1); c.fillRect(35, 22, 1, 1);
+      c.fillStyle = '#d0a030'; c.fillRect(30, 32, 4, 3); // nœud papillon doré
+      c.fillStyle = '#e8b88a'; c.fillRect(20, 32, 4, 10); c.fillRect(40, 32, 4, 10); // bras
+    } else if (kind === 'healpad') {
+      c.fillStyle = 'rgba(90,255,170,0.15)'; c.beginPath(); c.arc(32, 40, 22, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1a5a3a'; c.beginPath(); c.ellipse(32, 52, 20, 8, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#4adca0'; c.beginPath(); c.ellipse(32, 50, 16, 6, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff'; c.fillRect(29, 30, 6, 16); c.fillRect(24, 35, 16, 6);
+    }
+    return fromCanvas(key, cv);
+  }
+  return { make, fromCanvas };
+})();
+
+// ---------- RENDU RÉALISTE DE MÉTÉORITES (exposition, non pixelisé) ----------
+const MeteorReal = (() => {
+  function h3(x, y, z, s) { let h = (x * 374761393 + y * 668265263 + z * 1274126177 + s * 2246822519) | 0; h = (h ^ (h >> 13)) * 1103515245 | 0; return ((h ^ (h >> 16)) >>> 0) / 4294967296; }
+  function n3(x, y, z, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+    const xf = x - xi, yf = y - yi, zf = z - zi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+    const c000 = h3(xi, yi, zi, s), c100 = h3(xi + 1, yi, zi, s), c010 = h3(xi, yi + 1, zi, s), c110 = h3(xi + 1, yi + 1, zi, s);
+    const c001 = h3(xi, yi, zi + 1, s), c101 = h3(xi + 1, yi, zi + 1, s), c011 = h3(xi, yi + 1, zi + 1, s), c111 = h3(xi + 1, yi + 1, zi + 1, s);
+    const a = c000 + (c100 - c000) * u, b = c010 + (c110 - c010) * u;
+    const c = c001 + (c101 - c001) * u, d = c011 + (c111 - c011) * u;
+    return (a + (b - a) * v) + ((c + (d - c) * v) - (a + (b - a) * v)) * w;
+  }
+  function fbm3(x, y, z, s, oct) { let r = 0, a = 0.5, f = 1; for (let i = 0; i < oct; i++) { r += a * n3(x * f, y * f, z * f, s + i * 13); a *= 0.5; f *= 2.03; } return r; }
+  function voro(x, y, z, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+    let best = 9, id = 0;
+    for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const cx = xi + dx, cy = yi + dy, cz = zi + dz;
+      const fx = cx + h3(cx, cy, cz, s), fy = cy + h3(cx, cy, cz, s + 1), fz = cz + h3(cx, cy, cz, s + 2);
+      const d = (fx - x) ** 2 + (fy - y) ** 2 + (fz - z) ** 2;
+      if (d < best) { best = d; id = h3(cx, cy, cz, s + 3); }
+    }
+    return { d: Math.sqrt(best), id };
+  }
+  function norm(v) { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
+
+  // albédo par catégorie réelle → [r,g,b,rugosité,métal]
+  function albedo(d, ox, oy, oz, seed) {
+    const cat = d.cat, name = d.name;
+    if (cat === 'Fer') {
+      // figures de Widmanstätten fines (lamelles croisées de kamacite/taénite)
+      const b1 = Math.sin((ox * 9.4 + oy * 3.7 + oz * 2.3) * 3 + fbm3(ox, oy, oz, seed, 2) * 1.6);
+      const b2 = Math.sin((ox * -3.8 + oy * 8.4 + oz * 4.6) * 3 + fbm3(oz, ox, oy, seed + 5, 2) * 1.6);
+      const lam = Math.max(b1, b2) > 0.62 ? 1.22 : (Math.min(b1, b2) < -0.62 ? 0.78 : 1);
+      const g = 148 * lam;
+      return [g + 12, g + 16, g + 24, 0.28, 0.9];
+    }
+    if (cat === 'Sidérolithe') {
+      const v = voro(ox * 2.6, oy * 2.6, oz * 2.6, seed);
+      if (v.d > 0.26) {
+        const gold = 0.7 + v.id * 0.55;
+        return [188 * gold, 160 * gold, 42 * gold, 0.32, 0.12];
+      }
+      return [168, 172, 180, 0.2, 0.95];
+    }
+    if (cat === 'Lunaire') {
+      const clast = fbm3(ox * 4, oy * 4, oz * 4, seed, 4);
+      if (name.includes('mer')) { const k = clast > 0.62 ? 1.7 : 1; return [58 * k, 57 * k, 54 * k, 0.85, 0]; }
+      if (name.includes('mêlée')) { const k = clast > 0.52 ? 2.4 : 0.9; return [84 * k, 82 * k, 76 * k, 0.85, 0]; }
+      const k = 0.85 + clast * 0.5; return [206 * k, 201 * k, 191 * k, 0.9, 0];
+    }
+    if (cat === 'Martienne') {
+      const g = fbm3(ox * 5, oy * 5, oz * 5, seed, 4);
+      if (name.includes('Chassignite')) { const k = 0.8 + g * 0.7; return [154 * k, 118 * k, 56 * k, 0.55, 0.05]; }
+      if (name.includes('Nakhlite')) { const k = 0.8 + g * 0.6; return [120 * k, 102 * k, 60 * k, 0.62, 0.05]; }
+      const k = 0.75 + g * 0.7; return [150 * k, 94 * k, 72 * k, 0.7, 0.05];
+    }
+    if (cat === 'Achondrite') {
+      const g = fbm3(ox * 5.5, oy * 5.5, oz * 5.5, seed, 4);
+      const k = 0.75 + g * 0.65; return [124 * k, 118 * k, 108 * k, 0.8, 0];
+    }
+    const v = voro(ox * 6.5, oy * 6.5, oz * 6.5, seed);
+    const base = d._rgb;
+    if (v.d < 0.2) { const k = 1.3 + v.id * 0.55; return [base[0] * k, base[1] * k, base[2] * k * 0.92, 0.75, 0.05]; }
+    const m = fbm3(ox * 7, oy * 7, oz * 7, seed + 9, 3);
+    const k = 0.7 + m * 0.7;
+    const fleck = h3(Math.floor(ox * 40), Math.floor(oy * 40), Math.floor(oz * 40), seed + 4) > (name.includes(' H') ? 0.93 : 0.978);
+    if (fleck) return [172, 174, 182, 0.3, 0.85];
+    return [base[0] * k, base[1] * k, base[2] * k, 0.85, 0];
+  }
+
+  // rend UNE frame de rotation sur un contexte size×size
+  function renderFrame(ctx, d, seed, angle, size) {
+    const W = size;
+    const img = ctx.createImageData(W, W);
+    const pxs = img.data;
+    const R = W * 0.36;
+    const cx0 = W / 2, cy0 = W / 2 + W * 0.02;
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    if (!d._rgb) { const n = parseInt((d.color || '#6b6258').slice(1), 16); d._rgb = [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+    const L1 = norm([-0.55, -0.6, 0.6]), L2 = norm([0.7, 0.15, 0.35]);
+    const hv = norm([L1[0], L1[1], L1[2] + 1]);
+    for (let y = 0; y < W; y++) {
+      for (let x = 0; x < W; x++) {
+        const idx = (y * W + x) * 4;
+        const ux = (x - cx0) / R, uy = (y - cy0) / R;
+        const rr = ux * ux + uy * uy;
+        const ang = Math.atan2(uy, ux);
+        const silh = 1 + (fbm3(Math.cos(ang) * 1.3 + 3, Math.sin(ang) * 1.3 + 3, 0.5, seed + 21, 3) - 0.5) * 0.5;
+        if (rr > silh * silh) { pxs[idx + 3] = 0; continue; }
+        const zz = Math.sqrt(Math.max(0.0001, silh * silh - rr));
+        const oxr = ux * ca + zz * sa, ozr = -ux * sa + zz * ca, oyr = uy;
+        const bump = fbm3(oxr * 3.2, oyr * 3.2, ozr * 3.2, seed, 4);
+        const regma = Math.max(0, fbm3(oxr * 1.7 + 9, oyr * 1.7, ozr * 1.7, seed + 31, 3) - 0.52) * 2.6;
+        const e = 0.14;
+        const bX = fbm3((oxr + e) * 3.2, oyr * 3.2, ozr * 3.2, seed, 4) - bump;
+        const bY = fbm3(oxr * 3.2, (oyr + e) * 3.2, ozr * 3.2, seed, 4) - bump;
+        const bs = 1.35 + regma * 2.4;
+        let nx = ux / silh - (bX / e) * 0.16 * bs, ny = uy / silh - (bY / e) * 0.16 * bs, nz = zz / silh;
+        const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+        let [ar, ag, ab, rough, metal] = albedo(d, oxr, oyr, ozr, seed);
+        const edge = Math.sqrt(rr) / silh;
+        const crust = Math.min(1, Math.max(0, (edge - 0.6) * 2.4) + Math.max(0, 0.5 - bump) * 0.5) * (d.cat === 'Fer' ? 0.5 : 0.85);
+        if (crust > 0.03) {
+          ar = ar * (1 - crust) + 28 * crust; ag = ag * (1 - crust) + 24 * crust; ab = ab * (1 - crust) + 22 * crust;
+          rough = rough * (1 - crust) + 0.95 * crust; metal *= (1 - crust * 0.8);
+        }
+        const regK = 1 - Math.min(0.5, regma * 0.45);
+        const dif1 = Math.max(0, nx * L1[0] + ny * L1[1] + nz * L1[2]);
+        const dif2 = Math.max(0, nx * L2[0] + ny * L2[1] + nz * L2[2]);
+        const rim = Math.pow(Math.max(0, 1 - nz), 2.6) * Math.max(0, ny * -0.4 + 0.6);
+        const spec = Math.pow(Math.max(0, nx * hv[0] + ny * hv[1] + nz * hv[2]), 8 + (1 - rough) * 90) * (0.25 + metal * 1.4) * (1 - rough * 0.6);
+        const amb = 0.17;
+        pxs[idx] = ar * (amb + dif1 * 1.05 + dif2 * 0.22) * regK + 255 * spec + 32 * rim;
+        pxs[idx + 1] = ag * (amb + dif1 * 1.05 + dif2 * 0.26) * regK + 250 * spec + 40 * rim;
+        pxs[idx + 2] = ab * (amb + dif1 * 1.05 + dif2 * 0.38) * regK + 245 * spec + 55 * rim;
+        pxs[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  return { renderFrame };
+})();
+
+// ---------- ZONES 3D ----------
+// Légende grille : # mur · B mur variante · C cristal · . sol · X sortie 2D
+// F fossile (species via fossils[]) · M météorite · S escalier · L machine labo
+// V vendeur/conservateur · H soin · E fresque exposition (mur) · espace = vide infranchissable
+const ZONES3D = {
+  z_cave_cachee: {
+    name: '⛏️ Grotte Cachée',
+    wall: 'rock', wall2: 'rockmoss', floor: 'cavefloor', ceil: 'caveceil',
+    fog: [8, 5, 3], light: 8.5,
+    exitTo: { map: 'l0_forest', x: 7, y: 4 },
+    fossils: ['fossilraptor'],
+    encounters: [ { id: 'machoc', rate: 0.5, level: [10,16] }, { id: 'nosferapti', rate: 0.5, level: [10,16] } ],
+    encounterChance: 0.045,
+    grid: [
+      '#######B######',
+      '#....#....M..#',
+      '#.T..#...##..#',
+      '#....B...#F..#',
+      '##.#.....#...#',
+      'B..#..T..#####',
+      '#..####......#',
+      '#.....B..T...#',
+      '#..M..#...C..#',
+      '#.....#......#',
+      '###.#####..###',
+      '#..........T#',
+      '######X#######',
+    ],
+    decor: [ { x: 2.5, y: 4.6, kind: 'stalagmite', scale: 0.9 }, { x: 11.5, y: 6.5, kind: 'stalagmite', scale: 0.75 }, { x: 4.5, y: 9.4, kind: 'crystalcluster', scale: 0.7 } ],
+    px: 6.5, py: 11.2, angle: -Math.PI / 2,
+  },
+  z_cave_glace: {
+    name: '❄️ Caverne de Glace',
+    wall: 'ice', wall2: 'ice', floor: 'icefloor', ceil: 'iceceil',
+    fog: [14, 24, 36], light: 9.5,
+    exitTo: { map: 'l2_lake', x: 6, y: 5 },
+    fossils: ['fossilailé'],
+    encounters: [ { id: 'carapuce', rate: 0.5, level: [12,18] }, { id: 'nosferalto', rate: 0.5, level: [12,18] } ],
+    encounterChance: 0.045,
+    grid: [
+      '##############',
+      '#...#....#..M#',
+      '#.M.#.T..#...#',
+      '#...#....#.#.#',
+      '##.##..###.#.#',
+      '#.....#F...#.#',
+      '#..T..#..###.#',
+      '####..#..B...#',
+      '#..............',
+      '#..C....M....#',
+      '#....##......#',
+      '#T...##...T..#',
+      '######X#######',
+    ],
+    decor: [ { x: 3.5, y: 7.5, kind: 'icicle', scale: 0.85 }, { x: 12.4, y: 9.5, kind: 'icicle', scale: 0.7 }, { x: 9.5, y: 3.5, kind: 'icicle', scale: 0.9 } ],
+    px: 6.5, py: 11.2, angle: -Math.PI / 2,
+  },
+  z_mont_meteor: {
+    name: '⛰️ Sentier des Météores',
+    wall: 'rock', wall2: 'rock', floor: 'mountainfloor', ceil: null, sky: true,
+    fog: [96, 108, 130], light: 15,
+    exitTo: { map: 'l2_mountain', x: 7, y: 5 },
+    fossils: ['fossilcuirasse'],
+    encounters: [ { id: 'salamèche', rate: 0.5, level: [14,20] }, { id: 'roucool', rate: 0.5, level: [14,20] } ],
+    encounterChance: 0.04,
+    grid: [
+      '######    ######',
+      '#..M.#####..M..#',
+      '#..............#',
+      '###..###..##..##',
+      '  #..# #...#..# ',
+      ' ##..###.M.##..#',
+      ' #.....#...#...#',
+      ' #..M..##.##.F.#',
+      '##..#...#.#..###',
+      '#..##.M.#.#....#',
+      '#..............#',
+      '####........####',
+      '   #........#   ',
+      '   ####XX####   ',
+    ],
+    decor: [ { x: 5.5, y: 2.5, kind: 'stalagmite', scale: 0.8 }, { x: 13.5, y: 10.5, kind: 'stalagmite', scale: 0.9 } ],
+    px: 7.5, py: 12.2, angle: -Math.PI / 2,
+  },
+  z_cave_jungle: {
+    name: '🌴 Grotte Luxuriante',
+    wall: 'rockmoss', wall2: 'rock', floor: 'mossfloor', ceil: 'caveceil',
+    fog: [5, 12, 6], light: 8,
+    exitTo: { map: 'l4_jungle', x: 5, y: 6 },
+    fossils: [],
+    encounters: [ { id: 'bulbizarre', rate: 0.5, level: [36,44] }, { id: 'nosferalto', rate: 0.5, level: [38,46] } ],
+    encounterChance: 0.05,
+    grid: [
+      '#############',
+      '#...#...M..T#',
+      '#.C.#..###..#',
+      '#...#..#....#',
+      '##..#..#..###',
+      '#..........#',
+      '#.T..###.M.#',
+      '#....#C#...#',
+      '#.M..###..##',
+      '#....T....#',
+      '#####X######',
+    ],
+    decor: [ { x: 10.5, y: 4.5, kind: 'crystalcluster', scale: 0.8 }, { x: 2.5, y: 8.5, kind: 'stalagmite', scale: 0.8 } ],
+    px: 5.5, py: 9.3, angle: -Math.PI / 2,
+  },
+  z_cave_echo: {
+    name: '🏜️ Caverne aux Échos',
+    wall: 'sandstone', wall2: 'sandstone', floor: 'sandfloor', ceil: 'caveceil',
+    fog: [22, 15, 7], light: 9,
+    exitTo: { map: 'l3_desert', x: 6, y: 7 },
+    fossils: [],
+    encounters: [ { id: 'abra', rate: 0.6, level: [30,38] }, { id: 'machoc', rate: 0.4, level: [28,36] } ],
+    encounterChance: 0.05,
+    grid: [
+      '##############',
+      '#..T.#....M..#',
+      '#....#..##...#',
+      '#.M..#..#..T.#',
+      '##..##..#....#',
+      '#........#####',
+      '#..T..#......#',
+      '####..#..M...#',
+      '#.....#......#',
+      '#..######..###',
+      '#.....T....#',
+      '######X#####',
+    ],
+    decor: [ { x: 11.5, y: 8.6, kind: 'stalagmite', scale: 0.85 } ],
+    px: 6.5, py: 10.3, angle: -Math.PI / 2,
+  },
+  z_cave_abyss: {
+    name: '🌑 Failles de l\'Abîme',
+    wall: 'obsidian', wall2: 'obsidian', floor: 'obsfloor', ceil: 'obsceil',
+    fog: [3, 2, 8], light: 7,
+    exitTo: { map: 'l6_void', x: 6, y: 7 },
+    fossils: [],
+    encounters: [ { id: 'noctali', rate: 0.5, level: [60,68] }, { id: 'kadabra', rate: 0.5, level: [60,68] } ],
+    encounterChance: 0.05,
+    grid: [
+      '#############',
+      '#.M...C...M.#',
+      '#..##...##..#',
+      '#..#..T..#..#',
+      '#..#.....#..#',
+      '#C.##...##.C#',
+      '#....#.#....#',
+      '##.T.#.#.T.##',
+      '#....#.#....#',
+      '#.M.........#',
+      '######X######',
+    ],
+    decor: [ { x: 6.5, y: 4.5, kind: 'crystalcluster', scale: 1.0 } ],
+    px: 6.5, py: 9.3, angle: -Math.PI / 2,
+  },
+  z_musee_rdc: {
+    name: '🏛️ Grand Musée — Galerie des Fossiles',
+    wall: 'marble', wall2: 'museumfresque', floor: 'marblefloor', ceil: 'marbleceil',
+    fog: [40, 38, 34], light: 13, museum: true,
+    exitTo: { map: 'museum_l3', x: 9, y: 9 },
+    fossils: [],
+    grid: [
+      '#E#B#E#B#E#B#E#',
+      '#.............#',
+      '#..1...2...3..#',
+      'B.............B',
+      '#.............#',
+      '#..P...V...P..#',
+      'E.............E',
+      '#.............#',
+      '#......S..H...#',
+      'B..............',
+      '#......X......#',
+      '###############',
+    ],
+    px: 7.5, py: 9.6, angle: -Math.PI / 2,
+  },
+  z_musee_etage: {
+    name: '☄️ Grand Musée — Galerie des Météorites',
+    wall: 'marble', wall2: 'museumfresque', floor: 'marblefloor', ceil: 'marbleceil',
+    fog: [36, 35, 40], light: 13, museum: true, meteorGallery: true,
+    exitTo: { map: 'museum_l3', x: 9, y: 9 },
+    fossils: [],
+    grid: [
+      '#B#E#B#E#B#E#B#',
+      '#.............#',
+      '#.4..5..6..7..#',
+      'E.............E',
+      '#.8..9..a..b..#',
+      '#.............#',
+      'B.c..d..e..f..B',
+      '#.............#',
+      '#......S......#',
+      '###############',
+    ],
+    px: 7.5, py: 7.6, angle: -Math.PI / 2,
+  },
+  z_lab_paleo: {
+    name: '🧬 Laboratoire de Paléogénomique',
+    wall: 'labwall', wall2: 'labscreen', floor: 'labfloor', ceil: 'labceil',
+    fog: [8, 16, 20], light: 12, lab: true,
+    exitTo: { map: 'l6_citadel', x: 26, y: 13 },
+    fossils: [],
+    grid: [
+      '#B#B##B##B#B#',
+      '#...........#',
+      '#..L..H..L..#',
+      'B...........B',
+      '#.....V.....#',
+      '#..T.....T..#',
+      'B...........B',
+      '#...........#',
+      '######X######',
+    ],
+    decor: [],
+    px: 6.5, py: 7.4, angle: -Math.PI / 2,
+  },
+};
+// Piédestaux du musée : 1-3 = fossiles · 4-f = types de météorites
+const MUSEUM_FOSSIL_SLOTS = { '1': 'fossilraptor', '2': 'fossilcuirasse', '3': 'fossilailé' };
+const MUSEUM_METEOR_SLOTS = { '4': 'chondriteH', '5': 'chondriteL', '6': 'carbonaceous', '7': 'ironIIAB', '8': 'pallasite', '9': 'eucriteHED', 'a': 'lunarHighland', 'b': 'lunarMare', 'c': 'lunarMingled', 'd': 'shergottite', 'e': 'nakhlite', 'f': 'chassignite' };
+
+// Collectibles horaires des zones 3D (même logique que les cartes 2D)
+function ensureZoneCollectibles3D(zoneId) {
+  const zone = ZONES3D[zoneId];
+  if (!zone) return;
+  G.collectState = G.collectState || {};
+  const key = '3d:' + zoneId;
+  const HOUR = 3600 * 1000, now = Date.now();
+  let st = G.collectState[key];
+  if (!st) { st = { fossilsTaken: {}, meteorites: {}, metSpawn: 0 }; G.collectState[key] = st; }
+  const renew = (now - (st.metSpawn || 0) > HOUR);
+  let mi = 0, fi = 0;
+  zone._entities = [];
+  zone.grid.forEach((row, gy) => {
+    for (let gx = 0; gx < row.length; gx++) {
+      const ch = row[gx];
+      const ex = gx + 0.5, ey = gy + 0.5;
+      if (ch === 'M') {
+        const idx = mi++;
+        if (renew || !st.meteorites[idx]) {
+          const typeId = pickMeteoriteType();
+          st.meteorites[idx] = { typeId, grams: rollMeteoriteGrams(typeId), taken: false };
+        }
+        const m = st.meteorites[idx];
+        zone._entities.push({ x: ex, y: ey, kind: 'meteorite', idx, typeId: m.typeId, grams: m.grams, taken: !!m.taken, scale: 0.5 });
+      } else if (ch === 'F') {
+        const idx = fi++;
+        const species = zone.fossils[idx] || zone.fossils[0];
+        zone._entities.push({ x: ex, y: ey, kind: 'fossil', idx, species, taken: !!st.fossilsTaken[idx], scale: 0.85 });
+      } else if (ch === 'T') {
+        zone._entities.push({ x: ex, y: ey, kind: zone.lab ? 'lampe' : 'torch', deco: true, glow: true, scale: 0.72 });
+      } else if (ch === 'C' && zone.grid[gy][gx] === 'C' && false) {
+        // (les C sont des murs cristal, pas des entités)
+      } else if (ch === 'S') {
+        zone._entities.push({ x: ex, y: ey, kind: zoneId === 'z_musee_rdc' ? 'stairsUp' : 'stairsDown', stairs: true, scale: 0.95 });
+      } else if (ch === 'X') {
+        zone._entities.push({ x: ex, y: ey, kind: 'exitdoor', exit: true, scale: 1.0 });
+      } else if (ch === 'L') {
+        zone._entities.push({ x: ex, y: ey, kind: 'labmachine', labMachine: true, glow: true, scale: 0.95 });
+      } else if (ch === 'V') {
+        zone._entities.push({ x: ex, y: ey, kind: 'curator', curator: true, scale: 0.9 });
+      } else if (ch === 'H') {
+        zone._entities.push({ x: ex, y: ey, kind: 'healpad', heal: true, glow: true, scale: 0.8 });
+      } else if (ch === 'P') {
+        zone._entities.push({ x: ex, y: ey, kind: 'pedestal', deco: true, scale: 0.8 });
+      } else if (MUSEUM_FOSSIL_SLOTS[ch]) {
+        zone._entities.push({ x: ex, y: ey, kind: 'fossilslab', exhibitFossil: MUSEUM_FOSSIL_SLOTS[ch], scale: 0.85, pedestal: true });
+      } else if (MUSEUM_METEOR_SLOTS[ch]) {
+        zone._entities.push({ x: ex, y: ey, kind: 'meteorite', typeId: MUSEUM_METEOR_SLOTS[ch], exhibitMeteor: MUSEUM_METEOR_SLOTS[ch], scale: 0.55, pedestal: true });
+      }
+    }
+  });
+  (zone.decor || []).forEach(d => zone._entities.push({ ...d, deco: true }));
+  if (renew) { st.metSpawn = now; if (st._ever) showNotification('☄️ De nouvelles météorites sont tombées !'); st._ever = true; }
+}
+
+// ---------- MOTEUR ----------
+const Ray3D = (() => {
+  const buf = document.createElement('canvas'); buf.width = R3W; buf.height = R3H;
+  const bctx = buf.getContext('2d');
+  const img = bctx.createImageData(R3W, R3H);
+  const pix = new Uint32Array(img.data.buffer);
+  const zbuf = new Float32Array(R3W);
+  const spriteU32Cache = new Map();
+
+  const state = {
+    active: null, // zoneId
+    zone: null,
+    x: 0, y: 0, a: 0, bob: 0,
+    lastCellX: -1, lastCellY: -1,
+    returnMap: null,
+  };
+
+  function cellAt(zone, x, y) {
+    const gy = Math.floor(y), gx = Math.floor(x);
+    if (gy < 0 || gy >= zone.grid.length || gx < 0 || gx >= zone.grid[gy].length) return '#';
+    const ch = zone.grid[gy][gx];
+    return ch === undefined ? '#' : ch;
+  }
+  function isWallCh(ch) { return ch === '#' || ch === 'B' || ch === 'C' || ch === 'E' || ch === ' '; }
+  function solid(zone, x, y) {
+    if (isWallCh(cellAt(zone, x, y))) return true;
+    // les entités à socle bloquent le passage
+    return (zone._entities || []).some(e => !e.taken && (e.pedestal || e.labMachine || e.curator || e.kind === 'stalagmite' || e.kind === 'crystalcluster') &&
+      Math.abs(e.x - x) < 0.42 && Math.abs(e.y - y) < 0.42);
+  }
+  function texFor(zone, ch) {
+    if (ch === 'C') return Tex3D.get('crystal');
+    if (ch === 'B') return Tex3D.get(zone.wall2 || zone.wall);
+    if (ch === 'E') return Tex3D.get('museumfresque');
+    return Tex3D.get(zone.wall);
+  }
+
+  function enter(zoneId) {
+    const zone = ZONES3D[zoneId];
+    if (!zone) { showNotification('Zone 3D introuvable...'); return; }
+    const overlay = document.getElementById('transition-overlay');
+    overlay.className = 'fade-in'; overlay.style.display = 'block';
+    G.state = 'transition';
+    G.keys = {};
+    setTimeout(() => {
+      ensureZoneCollectibles3D(zoneId);
+      state.active = zoneId;
+      state.zone = zone;
+      state.x = zone.px; state.y = zone.py; state.a = zone.angle;
+      state.lastCellX = Math.floor(zone.px); state.lastCellY = Math.floor(zone.py);
+      if (zone.museum) { G.museumVisited = true; saveGame(); }
+      G.state = 'explore3d';
+      updateHUD();
+      overlay.className = 'fade-out';
+      setTimeout(() => { overlay.style.display = 'none'; }, 500);
+      showNotification('↑↓ avancer · ←→ tourner · ESPACE interagir');
+    }, 400);
+  }
+
+  function exit() {
+    const zone = state.zone;
+    if (!zone) return;
+    const dest = zone.exitTo;
+    state.active = null;
+    state.zone = null;
+    G.state = 'explore';
+    transitionToMap(dest.map, dest.x, dest.y);
+  }
+
+  function switchFloor() {
+    // musée : RDC ↔ étage
+    const other = state.active === 'z_musee_rdc' ? 'z_musee_etage' : 'z_musee_rdc';
+    enter(other);
+  }
+
+  // Entité interactive la plus proche devant le joueur
+  function frontEntity() {
+    const zone = state.zone;
+    if (!zone) return null;
+    let best = null, bestD = 1.35;
+    for (const e of zone._entities) {
+      if (e.taken || e.deco) continue;
+      const dx = e.x - state.x, dy = e.y - state.y;
+      const d = Math.hypot(dx, dy);
+      if (d > bestD) continue;
+      const dot = (dx * Math.cos(state.a) + dy * Math.sin(state.a)) / (d || 1);
+      if (d < 0.55 || dot > 0.45) { best = e; bestD = d; }
+    }
+    return best;
+  }
+
+  function hintFor(e) {
+    if (!e) return '';
+    if (e.kind === 'fossil' || e.kind === 'fossilslab' && !e.exhibitFossil) return '⎵ ESPACE : ramasser le fossile';
+    if (e.exhibitFossil) return '⎵ ESPACE : examiner le fossile';
+    if (e.exhibitMeteor) return '⎵ ESPACE : admirer la météorite';
+    if (e.kind === 'meteorite') return '⎵ ESPACE : ramasser la météorite';
+    if (e.stairs) return '⎵ ESPACE : changer d\'étage';
+    if (e.exit) return '⎵ ESPACE : sortir';
+    if (e.labMachine) return '⎵ ESPACE : séquenceur de réanimation';
+    if (e.curator) return '⎵ ESPACE : parler';
+    if (e.heal) return '⎵ ESPACE : soigner l\'équipe';
+    return '';
+  }
+
+  function interact() {
+    const zone = state.zone;
+    if (!zone) return;
+    const e = frontEntity();
+    if (!e) return;
+    const stKey = '3d:' + state.active;
+    const st = (G.collectState || {})[stKey];
+    if (e.kind === 'fossil' && !e.taken) {
+      e.taken = true;
+      if (st) st.fossilsTaken[e.idx] = true;
+      G.fossils = G.fossils || [];
+      G.fossils.push(e.species);
+      const d = POKEMON_DATA[e.species];
+      showNotification(`🦴 Fossile de ${d ? d.name : '???'} ramassé ! Direction le Labo de la Citadelle.`);
+      saveGame();
+    } else if (e.kind === 'meteorite' && !e.exhibitMeteor && !e.taken) {
+      e.taken = true;
+      if (st && st.meteorites[e.idx]) st.meteorites[e.idx].taken = true;
+      G.meteorites = G.meteorites || [];
+      G.meteorites.push({ typeId: e.typeId, grams: e.grams });
+      const md = METEORITE_DATA[e.typeId];
+      showNotification(`☄️ ${md.name} (${e.grams} g) trouvée !`);
+      saveGame();
+    } else if (e.exhibitFossil) {
+      const d = POKEMON_DATA[e.exhibitFossil];
+      const owned = (G.caught[e.exhibitFossil] || 0) > 0;
+      showDialog('🦴 ' + (d ? d.name : '???'), [
+        `[ FOSSILE DE ${(d ? d.name : '???').toUpperCase()} ]`,
+        d ? d.desc : '',
+        `Types : ${d ? d.type.join(' / ') : '?'}`,
+        owned ? 'Spécimen réanimé — bravo, paléontologue !' : 'Trouve ce fossile dans les grottes 3D et réanime-le au Laboratoire de la Citadelle.'
+      ]);
+    } else if (e.exhibitMeteor) {
+      openMeteoriteExhibit(e.exhibitMeteor);
+    } else if (e.stairs) {
+      switchFloor();
+    } else if (e.exit) {
+      exit();
+    } else if (e.labMachine) {
+      reanimateFossilPrompt();
+    } else if (e.curator) {
+      if (state.zone.meteorGallery || state.zone.museum) {
+        showDialog('Conservateur', [
+          'Bienvenue dans la Grande Galerie immersive !',
+          'Rez-de-chaussée : les trois espèces fossiles connues.',
+          'À l\'étage : les douze familles de météorites, des chondrites aux martiennes.',
+          'J\'achète aussi vos météorites au gramme !'
+        ], () => openMeteoriteSell());
+      } else {
+        showDialog('Prof. Hélix', [
+          'Le séquenceur de paléogénomique est opérationnel.',
+          'Apporte-moi des fossiles : je leur redonnerai la vie !',
+          'Les spécimens réanimés rejoignent ton équipe au niveau 25 environ.'
+        ]);
+      }
+    } else if (e.heal) {
+      G.team.forEach(pk => { pk.currentHp = pk.maxHp; pk.moves.forEach(m => { m.pp = m.maxPp; }); });
+      showNotification('💚 Équipe soignée par la station !');
+      saveGame();
+    }
+  }
+
+  function update(dt) {
+    const zone = state.zone;
+    if (!zone) return;
+    const rot = 0.0032 * dt, mv = 0.0042 * dt;
+    if (G.keys['ArrowLeft'] || G.keys['q'] || G.keys['Q']) state.a -= rot;
+    if (G.keys['ArrowRight'] || G.keys['d'] || G.keys['D']) state.a += rot;
+    let vx = 0, vy = 0;
+    if (G.keys['ArrowUp'] || G.keys['z'] || G.keys['Z'] || G.keys['w'] || G.keys['W']) { vx = Math.cos(state.a) * mv; vy = Math.sin(state.a) * mv; }
+    if (G.keys['ArrowDown'] || G.keys['s'] || G.keys['S']) { vx = -Math.cos(state.a) * mv * 0.6; vy = -Math.sin(state.a) * mv * 0.6; }
+    if (vx || vy) {
+      const m = 0.24;
+      if (!solid(zone, state.x + vx + Math.sign(vx) * m, state.y)) state.x += vx;
+      if (!solid(zone, state.x, state.y + vy + Math.sign(vy) * m)) state.y += vy;
+      state.bob += dt * 0.012;
+      // rencontre sauvage au changement de case
+      const cx = Math.floor(state.x), cy = Math.floor(state.y);
+      if ((cx !== state.lastCellX || cy !== state.lastCellY)) {
+        state.lastCellX = cx; state.lastCellY = cy;
+        if (!G.editorMode && zone.encounters && zone.encounters.length && G.encounterCooldown <= 0 && Math.random() < (zone.encounterChance || 0.04)) {
+          triggerWildEncounter(zone.encounters);
+        }
+      }
+    }
+  }
+
+  function skyColor(colAngle, y, horizon) {
+    // ciel dégradé + soleil + nuages + crête montagneuse
+    const t = Math.max(0, Math.min(1, y / horizon));
+    let r = 96 + t * 60, g = 140 + t * 50, b = 210 + t * 30;
+    // soleil fixe au sud-est
+    let da = colAngle - 0.8;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    const sunY = horizon * 0.32;
+    const sd = Math.hypot(da * 130, y - sunY);
+    if (sd < 11) { r = 255; g = 246; b = 200; }
+    else if (sd < 24) { const k = 1 - (sd - 11) / 13; r += 130 * k; g += 90 * k; b += 20 * k; }
+    // bandes de nuages
+    const cl_ = Math.sin(colAngle * 3.1 + y * 0.055) + Math.sin(colAngle * 7.7 - y * 0.03 + 2);
+    if (y > horizon * 0.18 && y < horizon * 0.75 && cl_ > 1.15) { const k = Math.min(1, (cl_ - 1.15) * 2); r = r * (1 - k) + 235 * k; g = g * (1 - k) + 238 * k; b = b * (1 - k) + 245 * k; }
+    // crête montagneuse au fond
+    const ridge = horizon - (14 + Math.abs(Math.sin(colAngle * 2.3) * 22 + Math.sin(colAngle * 5.7 + 1) * 9));
+    if (y > ridge) { const k = Math.min(1, (y - ridge) / 6); r = r * (1 - k) + 52 * k; g = g * (1 - k) + 58 * k; b = b * (1 - k) + 76 * k; }
+    return (255 << 24) | ((b | 0) << 16) | ((g | 0) << 8) | (r | 0);
+  }
+
+  function spriteData(e) {
+    if (e.kind === 'meteorite') return Sprite3D.make('meteorite', e.typeId);
+    if (e.kind === 'fossil') return Sprite3D.make('fossilslab');
+    return Sprite3D.make(e.kind);
+  }
+
+  function render() {
+    const zone = state.zone;
+    if (!zone) return;
+    const S = Tex3D.S;
+    const floorTex = Tex3D.get(zone.floor), ceilTex = zone.ceil ? Tex3D.get(zone.ceil) : null;
+    const fr = zone.fog[0], fg = zone.fog[1], fb = zone.fog[2];
+    const range = zone.light;
+    const horizon = (R3H / 2 + Math.sin(state.bob) * 3) | 0;
+    const posZ = R3H / 2;
+
+    // sol + plafond/ciel
+    const dirX0 = Math.cos(state.a - R3FOV / 2), dirY0 = Math.sin(state.a - R3FOV / 2);
+    const dirX1 = Math.cos(state.a + R3FOV / 2), dirY1 = Math.sin(state.a + R3FOV / 2);
+    for (let y = 0; y < R3H; y++) {
+      const isFloor = y > horizon;
+      if (!isFloor && zone.sky) {
+        // ciel par colonne
+        const rowOff = y * R3W;
+        for (let x = 0; x < R3W; x++) {
+          const camX = 2 * x / R3W - 1;
+          const colAngle = state.a + Math.atan(camX * Math.tan(R3FOV / 2));
+          pix[rowOff + x] = skyColor(colAngle, y, horizon);
+        }
+        continue;
+      }
+      const p = isFloor ? (y - horizon) : (horizon - y);
+      if (p < 1) continue;
+      const rowDist = posZ / p;
+      const fogK = Math.max(0, Math.min(1, 1 - rowDist / range));
+      const stepX = rowDist * (dirX1 - dirX0) / R3W;
+      const stepY = rowDist * (dirY1 - dirY0) / R3W;
+      let fx = state.x + rowDist * dirX0, fy = state.y + rowDist * dirY0;
+      const tex = isFloor ? floorTex : ceilTex;
+      if (!tex) continue;
+      const rowOff = y * R3W;
+      for (let x = 0; x < R3W; x++) {
+        const tx = ((fx % 1 + 1) % 1 * S) | 0, ty = ((fy % 1 + 1) % 1 * S) | 0;
+        const c = tex.data[ty * S + tx];
+        const cr = (c & 255) * fogK + fr * (1 - fogK);
+        const cg = ((c >> 8) & 255) * fogK + fg * (1 - fogK);
+        const cb = ((c >> 16) & 255) * fogK + fb * (1 - fogK);
+        pix[rowOff + x] = (255 << 24) | (cb << 16) | (cg << 8) | cr;
+        fx += stepX; fy += stepY;
+      }
+    }
+
+    // murs
+    for (let x = 0; x < R3W; x++) {
+      const camX = 2 * x / R3W - 1;
+      const rayA = state.a + Math.atan(camX * Math.tan(R3FOV / 2));
+      const rdx = Math.cos(rayA), rdy = Math.sin(rayA);
+      let mapX = Math.floor(state.x), mapY = Math.floor(state.y);
+      const ddx = Math.abs(1 / (rdx || 1e-9)), ddy = Math.abs(1 / (rdy || 1e-9));
+      let sx, sy, sideX, sideY;
+      if (rdx < 0) { sx = -1; sideX = (state.x - mapX) * ddx; } else { sx = 1; sideX = (mapX + 1 - state.x) * ddx; }
+      if (rdy < 0) { sy = -1; sideY = (state.y - mapY) * ddy; } else { sy = 1; sideY = (mapY + 1 - state.y) * ddy; }
+      let side = 0, hit = '#', guard = 0;
+      while (guard++ < 128) {
+        if (sideX < sideY) { sideX += ddx; mapX += sx; side = 0; } else { sideY += ddy; mapY += sy; side = 1; }
+        const ch = cellAt(zone, mapX + 0.5, mapY + 0.5);
+        if (isWallCh(ch)) { hit = ch === ' ' ? '#' : ch; break; }
+      }
+      const dist = side === 0 ? sideX - ddx : sideY - ddy;
+      const perp = Math.max(0.01, dist * Math.cos(rayA - state.a));
+      zbuf[x] = perp;
+      let wallX = side === 0 ? state.y + dist * rdy : state.x + dist * rdx;
+      wallX -= Math.floor(wallX);
+      const tex = texFor(zone, hit);
+      const lineH = Math.min(6 * R3H, (R3H / perp) | 0);
+      const dStart = (-lineH / 2 + horizon) | 0;
+      const texX = (wallX * S) | 0;
+      const shadeK = (side === 1 ? 0.78 : 1) * Math.max(0.1, Math.min(1, 1 - perp / range));
+      const y0 = Math.max(0, dStart), y1 = Math.min(R3H - 1, dStart + lineH);
+      for (let y = y0; y <= y1; y++) {
+        const ty = (((y - dStart) / lineH) * S) | 0;
+        const c = tex.data[ty * S + texX];
+        const cr = (c & 255) * shadeK + fr * (1 - shadeK);
+        const cg = ((c >> 8) & 255) * shadeK + fg * (1 - shadeK);
+        const cb = ((c >> 16) & 255) * shadeK + fb * (1 - shadeK);
+        pix[y * R3W + x] = (255 << 24) | (cb << 16) | (cg << 8) | cr;
+      }
+    }
+
+    // sprites triés du plus loin au plus proche
+    const ents = (zone._entities || []).filter(e => !e.taken);
+    const sorted = ents.map(e => ({ e, d: (e.x - state.x) ** 2 + (e.y - state.y) ** 2 })).sort((a, b) => b.d - a.d);
+    const planeLen = Math.tan(R3FOV / 2);
+    for (const { e } of sorted) {
+      const spr = spriteData(e);
+      const dx = e.x - state.x, dy = e.y - state.y;
+      const ca = Math.cos(-state.a), sa = Math.sin(-state.a);
+      const rx = dx * ca - dy * sa;
+      const ry = dx * sa + dy * ca;
+      if (rx < 0.18) continue;
+      const screenX = ((ry / (rx * planeLen)) * 0.5 + 0.5) * R3W;
+      const scale = e.scale || 1;
+      const h = (R3H / rx) * scale;
+      const w = h;
+      const pedLift = e.pedestal ? (R3H / rx) * 0.34 : 0;
+      const top = horizon + (R3H / rx) * 0.5 - h - pedLift;
+      const fogK = Math.max(0.12, Math.min(1, 1 - rx / range));
+      const glow = e.glow ? 1.5 : 1;
+      const x0 = Math.max(0, (screenX - w / 2) | 0), x1 = Math.min(R3W - 1, (screenX + w / 2) | 0);
+      // piédestal sous les pièces d'exposition
+      if (e.pedestal) {
+        const ped = Sprite3D.make('pedestal');
+        const ph = (R3H / rx) * 0.62, pw = ph;
+        const ptop = horizon + (R3H / rx) * 0.5 - ph;
+        const px0 = Math.max(0, (screenX - pw / 2) | 0), px1 = Math.min(R3W - 1, (screenX + pw / 2) | 0);
+        for (let x = px0; x <= px1; x++) {
+          if (rx >= zbuf[x]) continue;
+          const tx = (((x - (screenX - pw / 2)) / pw) * ped.w) | 0;
+          const yA = Math.max(0, ptop | 0), yB = Math.min(R3H - 1, (ptop + ph) | 0);
+          for (let y = yA; y <= yB; y++) {
+            const ty = (((y - ptop) / ph) * ped.h) | 0;
+            const c = ped.data[ty * ped.w + tx];
+            if (((c >>> 24) & 255) < 40) continue;
+            const k = fogK;
+            const cr = Math.min(255, (c & 255) * k + fr * (1 - k));
+            const cg = Math.min(255, ((c >> 8) & 255) * k + fg * (1 - k));
+            const cb = Math.min(255, ((c >> 16) & 255) * k + fb * (1 - k));
+            pix[y * R3W + x] = (255 << 24) | (cb << 16) | (cg << 8) | cr;
+          }
+        }
+      }
+      for (let x = x0; x <= x1; x++) {
+        if (rx >= zbuf[x]) continue;
+        const tx = (((x - (screenX - w / 2)) / w) * spr.w) | 0;
+        const yA = Math.max(0, top | 0), yB = Math.min(R3H - 1, (top + h) | 0);
+        for (let y = yA; y <= yB; y++) {
+          const ty = (((y - top) / h) * spr.h) | 0;
+          const c = spr.data[ty * spr.w + tx];
+          if (((c >>> 24) & 255) < 40) continue;
+          const k = Math.min(1, fogK * glow);
+          const cr = Math.min(255, (c & 255) * k + fr * (1 - k));
+          const cg = Math.min(255, ((c >> 8) & 255) * k + fg * (1 - k));
+          const cb = Math.min(255, ((c >> 16) & 255) * k + fb * (1 - k));
+          pix[y * R3W + x] = (255 << 24) | (cb << 16) | (cg << 8) | cr;
+        }
+      }
+    }
+
+    bctx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(buf, 0, 0, 768, 576);
+
+    // personnage vu de dos (chase-cam)
+    drawPlayerBack3D(384, 512 + Math.sin(state.bob) * 4);
+
+    // indication d'interaction contextuelle
+    ctx.font = '10px "Press Start 2P", monospace';
+    ctx.textBaseline = 'middle';
+    const hint = hintFor(frontEntity());
+    if (hint) {
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      const tw = ctx.measureText(hint).width + 24;
+      ctx.fillRect(384 - tw / 2, 540, tw, 24);
+      ctx.fillStyle = '#7dffc8';
+      ctx.textAlign = 'center';
+      ctx.fillText(hint, 384, 552);
+    }
+    renderMinimap3D(zone);
+  }
+
+  function drawPlayerBack3D(cx, cy) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(3.4, 3.4); ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(0, 13, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#20336e'; ctx.fillRect(-6, -4, 12, 12);
+    ctx.fillStyle = '#182757'; ctx.fillRect(-6, 7, 5, 6); ctx.fillRect(1, 7, 5, 6);
+    ctx.fillStyle = '#7a5230'; ctx.fillRect(-4, -2, 8, 8);
+    ctx.fillStyle = '#8f6238'; ctx.fillRect(-4, -2, 8, 2);
+    ctx.fillStyle = '#5f4326'; ctx.fillRect(-4, 4, 8, 2);
+    ctx.fillStyle = '#e8b88a'; ctx.fillRect(-4, -10, 8, 7);
+    ctx.fillStyle = '#c22222'; ctx.fillRect(-5, -12, 10, 4);
+    ctx.fillStyle = '#a11818'; ctx.fillRect(-5, -9, 10, 1);
+    ctx.restore();
+  }
+
+  function renderMinimap3D(zone) {
+    minimapCtx.fillStyle = '#000';
+    minimapCtx.fillRect(0, 0, 80, 60);
+    const gw = Math.max(...zone.grid.map(r => r.length)), gh = zone.grid.length;
+    const csx = 80 / gw, csy = 60 / gh;
+    for (let y = 0; y < gh; y++) for (let x = 0; x < (zone.grid[y] || '').length; x++) {
+      const ch = zone.grid[y][x];
+      if (isWallCh(ch)) minimapCtx.fillStyle = ch === 'C' ? '#7040a0' : '#5a4a38';
+      else if (ch === 'X') minimapCtx.fillStyle = '#30c080';
+      else if (ch === 'S') minimapCtx.fillStyle = '#d0a030';
+      else minimapCtx.fillStyle = '#241c14';
+      minimapCtx.fillRect(x * csx, y * csy, Math.ceil(csx), Math.ceil(csy));
+    }
+    // entités
+    (zone._entities || []).forEach(e => {
+      if (e.taken || e.deco) return;
+      minimapCtx.fillStyle = e.kind === 'fossil' ? '#ffd34d' : e.kind === 'meteorite' && !e.exhibitMeteor ? '#ff9040' : '#88c0ff';
+      minimapCtx.fillRect(e.x * csx - 1, e.y * csy - 1, 2.5, 2.5);
+    });
+    // joueur + direction
+    minimapCtx.fillStyle = '#ff4060';
+    minimapCtx.beginPath();
+    minimapCtx.arc(state.x * csx, state.y * csy, 2.2, 0, Math.PI * 2);
+    minimapCtx.fill();
+    minimapCtx.strokeStyle = '#ffb0c0';
+    minimapCtx.beginPath();
+    minimapCtx.moveTo(state.x * csx, state.y * csy);
+    minimapCtx.lineTo(state.x * csx + Math.cos(state.a) * 6, state.y * csy + Math.sin(state.a) * 6);
+    minimapCtx.stroke();
+  }
+
+  function frame(dt) {
+    update(dt);
+    render();
+  }
+
+  return {
+    get active() { return state.active; },
+    get zoneName() { return state.zone ? state.zone.name : ''; },
+    enter, exit, interact, frame, render,
+  };
+})();
+
+
 // ====== EXPOSITION MÉTÉORITE (2D pixel-art détaillé) ======
+// Exposition : rendu 3D RÉALISTE (non pixelisé) en rotation continue.
+// Les frames sont calculées à la volée puis mises en cache : après un tour
+// complet, l'animation tourne à pleine fluidité depuis le cache.
+let _metExhibitRaf = null;
+const _metFrameCache = new Map(); // typeId -> [canvas par pas d'angle]
+const MET_FRAMES = 48, MET_RES = 190;
 function openMeteoriteExhibit(typeId){
   const d = METEORITE_DATA[typeId];
   const panel = document.getElementById('meteorite-panel');
@@ -9624,22 +10760,45 @@ function openMeteoriteExhibit(typeId){
   panel.querySelector('#met-desc').textContent = d.desc;
   panel.querySelector('#met-price').textContent = `Valeur : ${d.pricePerGram} Ⱥ/g · Rareté : ${(d.rarity*100).toFixed(1)}%`;
   const cv = document.getElementById('met-canvas');
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0,0,cv.width,cv.height);
-  ctx.imageSmoothingEnabled=false;
-  // fond vitrine
-  const bg=ctx.createRadialGradient(cv.width/2,cv.height/2,20,cv.width/2,cv.height/2,cv.width/2);
-  bg.addColorStop(0,'#1a1a22'); bg.addColorStop(1,'#06060a');
-  ctx.fillStyle=bg; ctx.fillRect(0,0,cv.width,cv.height);
-  // socle
-  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(cv.width/2,cv.height*0.78,cv.width*0.30,cv.height*0.06,0,0,Math.PI*2); ctx.fill();
-  // sprite météorite agrandi net
-  const spr = MeteoriteArt.render(typeId, 240);
-  const dw = cv.width*0.66, dh=dw;
-  ctx.drawImage(spr, (cv.width-dw)/2, (cv.height-dh)/2 - 14, dw, dh);
+  const c2 = cv.getContext('2d');
+  if(!_metFrameCache.has(typeId)) _metFrameCache.set(typeId, new Array(MET_FRAMES));
+  const frames = _metFrameCache.get(typeId);
+  const seed = 1000 + METEORITE_KEYS.indexOf(typeId) * 77;
+  if(_metExhibitRaf) cancelAnimationFrame(_metExhibitRaf);
+  let fi = 0, lastT = 0;
+  const drawBase = () => {
+    const bg=c2.createRadialGradient(cv.width/2,cv.height/2,20,cv.width/2,cv.height/2,cv.width/2);
+    bg.addColorStop(0,'#1a1a24'); bg.addColorStop(1,'#05050a');
+    c2.fillStyle=bg; c2.fillRect(0,0,cv.width,cv.height);
+    // vitrine : reflets
+    c2.strokeStyle='rgba(160,190,255,0.10)'; c2.lineWidth=2;
+    c2.beginPath(); c2.moveTo(30,10); c2.lineTo(10,60); c2.stroke();
+    c2.beginPath(); c2.moveTo(cv.width-24,14); c2.lineTo(cv.width-52,84); c2.stroke();
+    // socle
+    c2.fillStyle='rgba(0,0,0,0.55)'; c2.beginPath(); c2.ellipse(cv.width/2,cv.height*0.80,cv.width*0.30,cv.height*0.055,0,0,Math.PI*2); c2.fill();
+    c2.fillStyle='rgba(120,130,160,0.25)'; c2.beginPath(); c2.ellipse(cv.width/2,cv.height*0.795,cv.width*0.24,cv.height*0.035,0,0,Math.PI*2); c2.fill();
+  };
+  const anim = (t) => {
+    if(panel.style.display==='none') { _metExhibitRaf=null; return; }
+    if(t - lastT > 70) { fi = (fi + 1) % MET_FRAMES; lastT = t; }
+    if(!frames[fi]) {
+      const off = document.createElement('canvas'); off.width=MET_RES; off.height=MET_RES;
+      MeteorReal.renderFrame(off.getContext('2d'), d, seed, fi/MET_FRAMES*Math.PI*2, MET_RES);
+      frames[fi] = off;
+    }
+    drawBase();
+    c2.imageSmoothingEnabled = true; // rendu LISSE, non pixelisé
+    const dw = cv.width*0.72;
+    c2.drawImage(frames[fi], (cv.width-dw)/2, (cv.height-dw)/2 - 16, dw, dw);
+    _metExhibitRaf = requestAnimationFrame(anim);
+  };
   panel.style.display='flex';
+  _metExhibitRaf = requestAnimationFrame(anim);
 }
-function closeMeteoriteExhibit(){ document.getElementById('meteorite-panel').style.display='none'; }
+function closeMeteoriteExhibit(){
+  document.getElementById('meteorite-panel').style.display='none';
+  if(_metExhibitRaf){ cancelAnimationFrame(_metExhibitRaf); _metExhibitRaf=null; }
+}
 
 // ====== GALERIE D'EXPOSITION (grille fossiles ou météorites) ======
 function openExhibitGallery(kind){
@@ -9670,7 +10829,7 @@ function openExhibitGallery(kind){
   }
   panel.style.display='flex'; G.state='shop';
 }
-function closeExhibitGallery(){ document.getElementById('gallery-panel').style.display='none'; G.state='explore'; }
+function closeExhibitGallery(){ document.getElementById('gallery-panel').style.display='none'; G.state = Ray3D.active ? 'explore3d' : 'explore'; }
 
 // ==================== MODE ÉDITEUR / DEBUG ====================
 // Active/désactive le mode éditeur : traversée des murs, aucune rencontre/combat, téléportation.
@@ -9690,7 +10849,9 @@ function toggleEditorMode(){
 
 // Trie et nomme toutes les cartes pour la carte globale.
 function getAllMaps(){
-  return Object.keys(MAPS).map(id => ({ id, name: (MAPS[id] && MAPS[id].name) || id }));
+  const maps = Object.keys(MAPS).map(id => ({ id, name: (MAPS[id] && MAPS[id].name) || id }));
+  const zones = Object.keys(ZONES3D).map(id => ({ id, name: '🕶️ ' + ZONES3D[id].name, is3d: true }));
+  return [...maps, ...zones];
 }
 
 // Ouvre la carte globale de téléportation.
@@ -9706,14 +10867,14 @@ function openEditorMap(){
     btn.className='battle-btn';
     btn.style.cssText='font-size:7px;padding:8px 6px;text-align:left;'+(current?'border-color:#4adca0;background:rgba(74,220,160,0.15)':'border-color:#5a7acf');
     btn.innerHTML = (current?'📍 ':'') + m.name + `<br><span style="color:#888;font-size:6px">${m.id}</span>`;
-    btn.onclick=()=>teleportTo(m.id);
+    btn.onclick=()=>{ if(m.is3d){ closeEditorMap(); Ray3D.enter(m.id); } else teleportTo(m.id); };
     grid.appendChild(btn);
   });
   panel.querySelector('#editor-map-count').textContent = `${maps.length} zones`;
   G.state='shop';
   panel.style.display='flex';
 }
-function closeEditorMap(){ document.getElementById('editor-map-panel').style.display='none'; if(G.state==='shop') G.state='explore'; }
+function closeEditorMap(){ document.getElementById('editor-map-panel').style.display='none'; if(G.state==='shop') G.state = Ray3D.active ? 'explore3d' : 'explore'; }
 
 // Téléporte vers une carte (au point d'apparition de la carte, sinon au centre).
 function teleportTo(mapId){
@@ -9745,7 +10906,7 @@ function openMeteoriteSell(){
   G.state='shop';
   panel.style.display='flex';
 }
-function closeMeteoriteSell(){ document.getElementById('met-sell-panel').style.display='none'; G.state='explore'; }
+function closeMeteoriteSell(){ document.getElementById('met-sell-panel').style.display='none'; G.state = Ray3D.active ? 'explore3d' : 'explore'; }
 function sellMeteorite(i){
   const m=(G.meteorites||[])[i]; if(!m) return;
   const d=METEORITE_DATA[m.typeId];
@@ -9771,18 +10932,21 @@ function reanimateFossilPrompt(){
   });
   panel.style.display='flex'; G.state='shop';
 }
-function closeLab(){ document.getElementById('lab-panel').style.display='none'; G.state='explore'; }
+function closeLab(){ document.getElementById('lab-panel').style.display='none'; G.state = Ray3D.active ? 'explore3d' : 'explore'; }
 function reanimateFossil(i){
   const sp=(G.fossils||[])[i]; if(!sp) return;
   if(G.team.length>=6){ showNotification('Équipe pleine ! Libère une place d\'abord.'); return; }
-  const poke=makePokemon(sp, 25);
+  // Niveau moyen 25 (23 à 27), +5 si Pierre Fossile en inventaire
+  let lvl = 23 + Math.floor(Math.random()*5);
+  if(G.inventory.pierreFossile) lvl += 5;
+  const poke=makePokemon(sp, lvl);
   if(!poke) return;
   G.team.push(poke);
   G.fossils.splice(i,1);
   G.caught[sp]=(G.caught[sp]||0)+1;
-  showNotification(`🧬 ${poke.name} réanimé au Nv.25 ! Il rejoint ton équipe.`);
+  showNotification(`🧬 ${poke.name} réanimé au Nv.${lvl} ! Il rejoint ton équipe.`);
   document.getElementById('lab-panel').style.display='none';
-  G.state='explore';
+  G.state = Ray3D.active ? 'explore3d' : 'explore';
   updateHUD(); saveGame();
 }
 
