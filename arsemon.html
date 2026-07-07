@@ -235,7 +235,7 @@
     bottom: 40%;
     left: 56%;
     transform: translateX(-50%);
-    width: 132px; height: 132px;
+    width: 150px; height: 150px;
     filter: drop-shadow(3px 6px 5px rgba(0,0,0,0.5));
     transition: transform 0.1s;
     image-rendering: pixelated;
@@ -245,7 +245,7 @@
     bottom: 18%;
     left: 22%;
     transform: translateX(-50%) scaleX(-1);
-    width: 156px; height: 156px;
+    width: 176px; height: 176px;
     filter: drop-shadow(3px 6px 5px rgba(0,0,0,0.5));
     transition: transform 0.1s;
     image-rendering: pixelated;
@@ -829,13 +829,7 @@
     <div class="title-stars" id="title-stars"></div>
     <div class="title-logo">ARSÉ<span>MON</span></div>
     <div class="title-sub">L'AVENTURE COMMENCE</div>
-    <div class="title-pokemon-row">
-      <span class="title-poke">🔥</span>
-      <span class="title-poke">🌿</span>
-      <span class="title-poke">💧</span>
-      <span class="title-poke">⚡</span>
-      <span class="title-poke">🐉</span>
-    </div>
+    <div class="title-pokemon-row" id="title-pokemon-row"></div>
     <button class="title-start" onclick="startGame()">▶ NOUVELLE PARTIE</button>
     <button class="title-start" id="btn-continue" onclick="startGame(true)" style="display:none;margin-top:8px;font-size:8px;border-color:#4aaa4a;background:rgba(74,170,74,0.1);">↩ CONTINUER</button>
     <div class="title-credits">© ARSÉMON v12 2025 • Légendaires rejouables • Biotopes secrets • Fusion Orionique</div>
@@ -995,27 +989,16 @@
 </div>
 
 <script>
-// ==================== ARSÉMON PIXEL SPRITE ENGINE ====================
-// Génère des sprites pixel-art déterministes (16x16) pour chaque ArséMon.
-// Aucune image externe : tout est dessiné sur un canvas hors-écran puis mis en cache.
-//
-// Principe :
-//  - chaque espèce possède un "archétype" (forme de base : lézard, tortue, plante, oiseau...)
-//  - une palette dérivée de son/ses type(s)
-//  - de petites variations déterministes (yeux, motifs) seedées par l'id
-//  - le rendu est mis en cache (data-URL) pour éviter de re-dessiner.
-
-// ==================== ARSÉMON PIXEL SPRITE ENGINE v2 (24x24, haute densité) ====================
-// Sprites pixel-art déterministes, plus grands et détaillés. Aucun asset externe.
-// Palette index : 0=vide 1=ombre2(plus foncé) 2=ombre 3=base 4=clair 5=accent
-//                 6=oeil-blanc 7=pupille 8=ventre 9=contour 10=brillance
+// ==================== ARSÉMON PIXEL SPRITE ENGINE v3 (32x32) ====================
+// Sprites plus grands, plus précis et plus détaillés. Aucun asset externe.
+// Index palette : 0=vide 1=ombre2 2=ombre 3=base 4=clair 5=accent 6=blanc-œil
+// 7=pupille 8=ventre 9=contour 10=brillance 11=accent-sombre 12=ventre-ombre
 const ASprite = (() => {
-  const GRID = 24;
+  const GRID = 32;
   const canvasCache = new Map();
   const urlCache = new Map();
 
   const TYPE_PAL = {
-    // [ombre2, ombre, base, clair, accent]
     FEU:      ['#5e1700','#9e2a05','#e8420c','#ff8a2a','#ffe04d'],
     EAU:      ['#0a2950','#163f78','#2b7fd4','#6cc6f5','#cdeeff'],
     PLANTE:   ['#0c3416','#175a25','#2f9e3f','#74d46a','#dff7a6'],
@@ -1032,13 +1015,13 @@ const ASprite = (() => {
     SOL:      ['#3e2810','#6a4a1e','#a9742f','#d2a45e','#eed29a']
   };
 
-  function hashStr(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);} return h>>>0; }
+  function hashStr(str){ let h=2166136261>>>0; for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);} return h>>>0; }
   function rng(seed){ let a=seed>>>0; return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}; }
 
   function palFor(types){
     const t0=(types&&types[0])||'NORMAL', t1=(types&&types[1])||null;
     const base=(TYPE_PAL[t0]||TYPE_PAL.NORMAL).slice();
-    if(t1&&TYPE_PAL[t1]) base[4]=TYPE_PAL[t1][4]; // accent du 2e type
+    if(t1&&TYPE_PAL[t1]) base[4]=TYPE_PAL[t1][4];
     return base;
   }
 
@@ -1046,47 +1029,57 @@ const ASprite = (() => {
   function fillEllipse(g,cx,cy,rx,ry,v){ for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){const dx=(x-cx)/rx,dy=(y-cy)/ry; if(dx*dx+dy*dy<=1)g[y][x]=v;} }
   function rect(g,x0,y0,x1,y1,v){ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++) if(g[y]&&g[y][x]!==undefined)g[y][x]=v; }
   function px(g,x,y,v){ if(g[y]&&g[y][x]!==undefined)g[y][x]=v; }
-  function line(g,x0,y0,x1,y1,v){ const dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1; let err=dx-dy,x=x0,y=y0; for(;;){px(g,x,y,v); if(x===x1&&y===y1)break; const e2=2*err; if(e2>-dy){err-=dy;x+=sx;} if(e2<dx){err+=dx;y+=sy;}} }
+  function line(g,x0,y0,x1,y1,v,w=1){ const dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1; let err=dx-dy,x=x0,y=y0; for(;;){ if(w>1){px(g,x+1,y,v);px(g,x,y+1,v);} px(g,x,y,v); if(x===x1&&y===y1)break; const e2=2*err; if(e2>-dy){err-=dy;x+=sx;} if(e2<dx){err+=dx;y+=sy;}} }
   function tri(g,ax,ay,bx,by,cx,cy,v){
-    const minx=Math.max(0,Math.min(ax,bx,cx)),maxx=Math.min(GRID-1,Math.max(ax,bx,cx));
-    const miny=Math.max(0,Math.min(ay,by,cy)),maxy=Math.min(GRID-1,Math.max(ay,by,cy));
+    const minx=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxx=Math.min(GRID-1,Math.ceil(Math.max(ax,bx,cx)));
+    const miny=Math.max(0,Math.floor(Math.min(ay,by,cy))),maxy=Math.min(GRID-1,Math.ceil(Math.max(ay,by,cy)));
     const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+    if(!area) return;
     for(let y=miny;y<=maxy;y++)for(let x=minx;x<=maxx;x++){
       const w0=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/area;
       const w1=((cx-bx)*(y-by)-(cy-by)*(x-bx))/area;
       const w2=1-w0-w1;
-      if(w0>=-0.02&&w1>=-0.02&&w2>=-0.02)px(g,x,y,v);
+      if(w0>=-0.03&&w1>=-0.03&&w2>=-0.03)px(g,x,y,v);
     }
   }
 
-  // Texture : pelage/écailles/taches selon le motif
-  function texture(g, kind, r){
+  // Texture appliquée aux pixels "base" uniquement
+  function texture(g, kind){
     for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){
       if(g[y][x]!==3) continue;
-      if(kind==='scales'){ if(((x+ (y&1?1:0))%3===0)&&(y%2===0)) g[y][x]=2; }
-      else if(kind==='fur'){ if(((x*7+y*13)%11)<2) g[y][x]=4; if(((x*5+y*3)%13)===0) g[y][x]=2; }
-      else if(kind==='spots'){ if(((x*3+y*5)%17)===0) g[y][x]=5; }
-      else if(kind==='shell'){ if((Math.floor(x/3)+Math.floor(y/3))%2===0) g[y][x]=2; }
-      else if(kind==='leaf'){ if(((x+y)%4===0)) g[y][x]=4; }
-      else if(kind==='metal'){ if(x%4===0) g[y][x]=4; else if(x%4===2) g[y][x]=2; }
+      if(kind==='scales'){ if(((x+(y&1?2:0))%4===0)&&(y%2===0)) g[y][x]=2; }
+      else if(kind==='fur'){ if(((x*7+y*13)%17)<2) g[y][x]=4; if(((x*5+y*3)%19)===0) g[y][x]=2; }
+      else if(kind==='spots'){ if(((x*3+y*5)%23)===0){ g[y][x]=5; px(g,x+1,y,5); } }
+      else if(kind==='shell'){ if((Math.floor(x/4)+Math.floor(y/4))%2===0) g[y][x]=2; if(x%4===0&&y%4===0) g[y][x]=1; }
+      else if(kind==='leaf'){ if(((x+y)%5===0)) g[y][x]=4; }
+      else if(kind==='metal'){ if(x%5===0) g[y][x]=4; else if(x%5===3) g[y][x]=2; }
     }
   }
 
-  // Ombrage volumétrique : lumière haut-gauche -> clair/brillance, bas-droite -> ombre/ombre2 ; ventre clair
-  function shade(g){
+  // Ombrage volumétrique 2 bandes + tramage : lumière haut-gauche
+  function shade(g, noBelly){
     const s=g.map(r=>r.slice());
+    const depth=(x,y)=>{ // distance au bord haut-gauche de la forme
+      let dUp=0,dLf=0;
+      for(let k=1;k<=4;k++){ if(s[y-k]&&s[y-k][x]) dUp++; else break; }
+      for(let k=1;k<=4;k++){ if(s[y][x-k]) dLf++; else break; }
+      let dDn=0,dRt=0;
+      for(let k=1;k<=4;k++){ if(s[y+k]&&s[y+k][x]) dDn++; else break; }
+      for(let k=1;k<=4;k++){ if(s[y][x+k]) dRt++; else break; }
+      return {dUp,dLf,dDn,dRt};
+    };
     for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){
       if(s[y][x]!==3)continue;
-      const up=s[y-1]&&s[y-1][x], lf=s[y][x-1], dn=s[y+1]&&s[y+1][x], rt=s[y][x+1];
-      const up2=s[y-2]&&s[y-2][x], dn2=s[y+2]&&s[y+2][x];
-      if(up===0||lf===0){ g[y][x]=4; if((up===0&&lf===0)) g[y][x]=10; continue; }
-      if(dn===0||rt===0){ g[y][x]=2; if(dn===0&&rt===0) g[y][x]=1; continue; }
-      if(up2===0||lf===0) g[y][x]=4;
-      else if(dn2===0) g[y][x]=2;
+      const {dUp,dLf,dDn,dRt}=depth(x,y);
+      const lit = Math.min(dUp,dLf), shd = Math.min(dDn,dRt);
+      if(lit===0){ g[y][x] = (dUp===0&&dLf===0)?10:4; continue; }
+      if(shd===0){ g[y][x] = (dDn===0&&dRt===0)?1:2; continue; }
+      if(lit===1 && ((x+y)&1)) g[y][x]=4;           // tramage bord éclairé
+      else if(shd===1 && !((x+y)&1)) g[y][x]=2;     // tramage bord ombré
     }
-    // ventre clair centre-bas
-    for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){
-      if(g[y][x]===3){ const dx=x-12,dy=y-15; if(dx*dx*1.5+dy*dy<14) g[y][x]=8; }
+    // ventre clair (bas-centre) — sauf entités spectrales/cristallines
+    if(!noBelly) for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++){
+      if(g[y][x]===3||g[y][x]===2){ const dx=(x-16)/5.2,dy=(y-21)/4.6; if(dx*dx+dy*dy<1) g[y][x]= (y>22&&((x+y)&1))?12:8; }
     }
   }
   function outline(g){
@@ -1097,143 +1090,447 @@ const ASprite = (() => {
     }
     return o;
   }
-  function eyes(g,lx,rx,ey,sz){
-    if(sz>=2){ rect(g,lx-1,ey-1,lx,ey,6); rect(g,rx,ey-1,rx+1,ey,6); px(g,lx-1,ey-1,7); px(g,rx+1,ey-1,7); px(g,lx,ey,7); px(g,rx,ey,7); px(g,lx-1,ey-1,10); }
-    else { px(g,lx,ey,6); px(g,rx,ey,6); px(g,lx,ey,7); px(g,rx,ey,7); }
+  // Yeux expressifs : blanc + pupille + reflet
+  function eyes(g,lx,rx,ey,sz=2){
+    [lx,rx].forEach((ex,i)=>{
+      rect(g,ex-1,ey-1,ex,ey+ (sz>=3?1:0),6);
+      px(g,ex,ey,7); px(g,ex-1,ey-1,10);
+      if(sz>=3){ px(g,ex,ey+1,7); }
+    });
   }
+  function brow(g,lx,rx,ey,v=1){ px(g,lx-1,ey-2,v); px(g,lx,ey-2,v); px(g,rx,ey-2,v); px(g,rx+1,ey-2,v); }
+  function mouth(g,cx,my,w=2,open=false){
+    for(let i=-w;i<=w;i++) px(g,cx+i,my,1);
+    if(open){ px(g,cx,my+1,7); px(g,cx-1,my+1,7); }
+  }
+  function claws(g,x0,y0,n,v=6){ for(let i=0;i<n;i++) px(g,x0+i*2,y0,v); }
 
-  // ===== Archétypes 24x24 =====
-  function lizard(r){const g=blank();
-    fillEllipse(g,11,15,5.4,6.2,3);        // corps
-    fillEllipse(g,11,8,4.2,3.8,3);         // tête
-    rect(g,4,18,7,22,3); rect(g,14,18,17,22,3); // pattes
-    line(g,16,15,21,11,3); line(g,17,15,22,12,3); rect(g,16,14,18,16,3); // queue
-    tri(g,21,8,23,12,20,12,5); tri(g,20,7,22,10,19,11,5); // flamme queue
-    texture(g,'scales',r);
-    eyes(g,8,14,7,2); px(g,11,10,2);       // narine
+  // ===== Archétypes 32x32 =====
+  // Chaque archétype : silhouette + membres + signature + texture + visage.
+  function lizard(r,opt={}){const g=blank();
+    fillEllipse(g,14,20,7,7.6,3);                       // corps
+    fillEllipse(g,14,10,5.6,5,3);                       // tête
+    rect(g,7,24,10,29,3); rect(g,18,24,21,29,3);        // pattes
+    claws(g,7,29,2); claws(g,18,29,2);
+    rect(g,10,15,18,17,3);                              // cou
+    // bras courts
+    rect(g,6,18,8,21,3); rect(g,20,18,22,21,3);
+    // queue relevée avec flamme
+    line(g,20,21,27,14,3,2); line(g,21,22,28,16,3,2);
+    if(opt.flame!==false){
+      tri(g,27,7,30,15,24,14,5); tri(g,26,5,29,11,25,12,4);
+      px(g,27,4,10); px(g,28,6,10); px(g,26,9,5);
+    }
+    // crête dorsale
+    if(opt.crest){ tri(g,14,3,11,6,17,6,5); px(g,14,2,4); }
+    texture(g,'scales');
+    eyes(g,11,17,9,3); px(g,14,12,1);                   // narine
+    mouth(g,14,13,2);
     return g;}
-  function turtle(r){const g=blank();
-    fillEllipse(g,12,15,7,5,3);            // carapace
-    fillEllipse(g,12,8,3.6,3.4,8);         // tête
-    rect(g,4,17,6,21,8); rect(g,18,17,20,21,8); // pattes
-    fillEllipse(g,12,15,5,3.4,2); texture(g,'shell',r); // motif carapace
-    eyes(g,10,14,7,2); px(g,12,10,2);
+  function dragon(r,opt={}){const g=blank();
+    fillEllipse(g,13,20,6.6,7.4,3);                     // corps massif
+    fillEllipse(g,12,9,5.4,4.6,3);                      // tête
+    rect(g,9,13,16,16,3);                               // cou
+    // grandes ailes membranées
+    tri(g,17,7,29,2,27,14,4); tri(g,17,9,27,15,24,6,4);
+    line(g,29,2,27,14,2); line(g,22,4,24,12,2);
+    px(g,28,3,11); px(g,26,10,2);
+    // cornes
+    tri(g,9,2,10,7,13,6,5); tri(g,15,2,14,7,11,6,5);
+    // museau
+    rect(g,5,9,8,11,3); px(g,5,10,1);
+    // pattes puissantes
+    rect(g,7,25,11,30,3); rect(g,16,25,20,30,3);
+    claws(g,7,30,3); claws(g,16,30,3);
+    // queue avec pointe
+    line(g,19,24,28,20,3,2); line(g,20,25,28,22,3,2);
+    tri(g,28,17,31,21,27,23,5);
+    if(opt.flame){ tri(g,29,15,31,20,27,20,5); px(g,30,14,10); }
+    texture(g,'scales');
+    eyes(g,9,14,8,3); brow(g,9,14,8);
     return g;}
-  function plant(r){const g=blank();
-    fillEllipse(g,12,16,6.4,5.4,3);
-    fillEllipse(g,12,9,4.6,4.2,3);
-    // bulbe + feuilles
-    fillEllipse(g,12,4,3,2.4,5); tri(g,12,1,9,4,15,4,5); px(g,12,1,10);
-    rect(g,6,20,8,22,3); rect(g,16,20,18,22,3);
-    texture(g,'spots',r);
-    eyes(g,9,15,9,2);
+  function plantquad(r,opt={}){const g=blank();
+    fillEllipse(g,15,20,8.4,6.6,3);                     // corps quadrupède
+    fillEllipse(g,10,12,5.4,4.8,3);                     // tête baissée
+    // bulbe / fleur sur le dos
+    if(opt.flower){
+      fillEllipse(g,20,8,6,4.4,5);                      // grande corolle
+      fillEllipse(g,20,8,3,2.2,4);
+      px(g,20,8,10); px(g,17,7,11); px(g,23,9,11);
+      tri(g,14,10,20,13,16,14,2);                       // feuilles support
+      tri(g,26,10,20,13,24,14,2);
+    } else {
+      fillEllipse(g,20,9,4.6,3.8,5);                    // bulbe
+      tri(g,20,3,16,8,24,8,4);                          // pousse
+      px(g,20,2,10); px(g,18,6,11); px(g,22,7,11);
+    }
+    // 4 pattes
+    rect(g,8,24,11,29,3); rect(g,14,25,17,30,3); rect(g,20,24,23,29,3); rect(g,24,23,27,28,3);
+    claws(g,8,29,2); claws(g,20,29,2);
+    // taches caractéristiques
+    texture(g,'spots');
+    eyes(g,8,13,11,3);
+    mouth(g,10,15,2,true);
     return g;}
-  function rodent(r){const g=blank();
-    fillEllipse(g,12,14,5.2,6,3);
-    fillEllipse(g,12,8,4,3.8,3);
-    // oreilles pointues
-    tri(g,6,1,9,7,4,6,3); tri(g,18,1,20,6,15,7,3); px(g,6,1,5); px(g,18,1,5);
-    line(g,17,13,22,9,3); line(g,18,14,22,11,3); px(g,22,8,5); // queue
-    texture(g,'fur',r);
-    eyes(g,9,15,8,2); px(g,8,11,5); px(g,16,11,5); // joues
+  function turtle(r,opt={}){const g=blank();
+    fillEllipse(g,16,19,8.4,7,3);                       // carapace
+    fillEllipse(g,16,19,6.2,5,2);                       // motif carapace interne
+    fillEllipse(g,9,11,4.8,4.2,8);                      // tête (peau claire=ventre idx)
+    rect(g,7,15,12,17,8);                               // cou
+    rect(g,6,24,9,29,8); rect(g,21,24,24,29,8);         // pattes
+    // queue en vrille (Carapuce)
+    if(opt.squirrelTail){
+      fillEllipse(g,26,14,3.4,4.4,4);
+      fillEllipse(g,26,13,1.8,2.4,3);
+      px(g,26,9,10);
+    }
+    // canons (Tortank)
+    if(opt.cannons){ rect(g,20,8,22,10,11); rect(g,24,10,26,12,11); px(g,20,8,1); px(g,24,10,1); }
+    texture(g,'shell');
+    eyes(g,7,11,10,3);
+    mouth(g,9,13,2);
     return g;}
-  function bird(r){const g=blank();
-    fillEllipse(g,12,14,5,5.6,3);
-    fillEllipse(g,12,8,3.8,3.6,3);
-    tri(g,12,8,12,11,16,10,5); // bec
-    // ailes
-    tri(g,4,11,7,18,8,11,4); tri(g,20,11,17,18,16,11,4);
-    // huppe
-    tri(g,12,1,9,5,12,5,5); tri(g,12,1,15,5,12,5,5);
-    texture(g,'fur',r);
-    eyes(g,9,15,7,2);
+  function rodent(r,opt={}){const g=blank();
+    fillEllipse(g,15,20,6.4,6.8,3);                     // corps
+    fillEllipse(g,15,10,5.6,5,3);                       // tête ronde
+    // longues oreilles pointues
+    tri(g,8,1,12,8,7,8,3); tri(g,22,1,23,8,18,8,3);
+    px(g,8,1,1); px(g,8,2,1); px(g,22,1,1); px(g,22,2,1); // bouts noirs
+    // bras et pattes
+    rect(g,9,22,11,25,3); rect(g,19,22,21,25,3);
+    rect(g,11,26,13,29,3); rect(g,17,26,19,29,3);
+    // queue éclair
+    if(opt.boltTail!==false){
+      line(g,21,19,25,16,5,2); line(g,25,16,23,13,5,2); line(g,23,13,28,8,5,2);
+      rect(g,26,7,29,10,5); px(g,27,8,10);
+    }
+    texture(g,'fur');
+    eyes(g,12,18,9,3);
+    // joues électriques
+    fillEllipse(g,9,13,1.6,1.6,5); fillEllipse(g,21,13,1.6,1.6,5);
+    px(g,9,12,10); px(g,21,12,10);
+    mouth(g,15,13,1,true);
     return g;}
-  function bat(r){const g=blank();
-    fillEllipse(g,12,12,3.6,4.4,3);
-    // ailes membranées
-    tri(g,8,8,1,6,2,14,4); tri(g,8,9,2,12,4,16,4);
-    tri(g,16,8,23,6,22,14,4); tri(g,16,9,22,12,20,16,4);
-    line(g,1,6,2,14,2); line(g,23,6,22,14,2);
-    tri(g,9,4,10,7,12,6,3); tri(g,15,4,14,7,12,6,3); // oreilles
-    eyes(g,9,15,11,2);
+  function fox(r,opt={}){const g=blank();
+    fillEllipse(g,14,21,6.6,6,3);                       // corps
+    fillEllipse(g,14,11,5.4,4.8,3);                     // tête
+    // grandes oreilles
+    tri(g,8,2,12,9,7,9,3); tri(g,20,2,21,9,16,9,3);
+    px(g,8,3,2); px(g,20,3,2);
+    // collerette crème
+    fillEllipse(g,14,16,5.4,2.6,8);
+    // queue touffue
+    fillEllipse(g,24,17,4.4,5.6,3);
+    fillEllipse(g,24,15,3,3.4,4);
+    px(g,24,11,8); px(g,23,12,8); px(g,25,12,8);        // bout clair
+    rect(g,10,26,12,30,3); rect(g,16,26,18,30,3);       // pattes
+    if(opt.moon){ fillEllipse(g,14,7,1.8,1.8,5); px(g,14,7,10); } // anneau lunaire
+    if(opt.rings){ rect(g,7,4,8,8,5); rect(g,20,4,21,8,5); fillEllipse(g,24,15,1.6,1.6,5); }
+    texture(g,'fur');
+    eyes(g,11,17,10,3);
+    mouth(g,14,14,1);
     return g;}
-  function psy(r){const g=blank();
-    fillEllipse(g,12,15,4.8,5.6,3);
-    fillEllipse(g,12,8,4.4,4,3);
-    rect(g,6,1,8,6,3); rect(g,16,1,18,6,3); // oreilles longues
-    rect(g,5,18,7,22,3); rect(g,17,18,19,22,3);
-    px(g,7,5,5); px(g,17,5,5);
-    eyes(g,9,15,8,1); rect(g,10,11,14,12,5); // moustache/accent
+  function fighter(r,opt={}){const g=blank();
+    fillEllipse(g,15,19,7,6.4,3);                       // torse
+    fillEllipse(g,15,9,5,4.6,3);                        // tête
+    // crête à 3 pointes
+    tri(g,15,1,13,5,17,5,5); tri(g,10,3,10,7,14,6,5); tri(g,20,3,20,7,16,6,5);
+    // bras muscl és
+    fillEllipse(g,5,16,3,5,3); fillEllipse(g,25,16,3,5,3);
+    rect(g,3,20,7,23,3); rect(g,23,20,27,23,3);         // poings
+    claws(g,3,23,2); claws(g,23,23,2);
+    // jambes
+    rect(g,9,25,13,30,3); rect(g,17,25,21,30,3);
+    // ceinture
+    rect(g,10,23,20,24,1); px(g,15,23,5);
+    texture(g,'metal');
+    eyes(g,12,18,8,3); brow(g,12,18,8);
+    mouth(g,15,12,2);
     return g;}
-  function fighter(r){const g=blank();
-    fillEllipse(g,12,15,6.2,5.6,3);
-    fillEllipse(g,12,8,4.2,3.8,3);
-    rect(g,2,11,5,17,3); rect(g,19,11,22,17,3); // gros bras
-    rect(g,7,19,10,23,3); rect(g,14,19,17,23,3); // jambes
-    rect(g,5,6,7,8,5); rect(g,17,6,19,8,5); // crêtes
-    texture(g,'metal',r);
-    eyes(g,9,15,8,1);
+  function psy(r,opt={}){const g=blank();
+    fillEllipse(g,15,21,5.8,6.2,3);                     // corps assis
+    fillEllipse(g,15,10,5.6,5,3);                       // tête
+    // longues oreilles dressées
+    rect(g,8,1,10,8,3); rect(g,20,1,22,8,3);
+    px(g,9,1,5); px(g,21,1,5); px(g,9,2,4); px(g,21,2,4);
+    // moustaches / plastron
+    rect(g,12,14,18,15,5);
+    fillEllipse(g,15,19,3,2.4,8);
+    // bras fins croisés
+    line(g,9,18,14,21,3,2); line(g,21,18,16,21,3,2);
+    rect(g,9,26,12,30,3); rect(g,18,26,21,30,3);
+    // étoile psychique frontale
+    px(g,15,6,5); px(g,14,7,5); px(g,16,7,5); px(g,15,7,10); px(g,15,8,5);
+    eyes(g,12,18,10,2);
     return g;}
-  function fish(r){const g=blank();
-    fillEllipse(g,10,13,7,4.4,3);
-    tri(g,16,9,22,7,22,11,4); tri(g,16,17,22,15,22,19,4); rect(g,16,11,18,15,4); // queue
-    tri(g,8,7,11,11,5,11,5); // nageoire dorsale
-    tri(g,9,18,6,15,12,15,5); // nageoire ventrale
-    texture(g,'scales',r);
-    eyes(g,6,6,12,2);
-    px(g,3,13,5);px(g,4,12,5);px(g,4,14,5); // bouche/moustache
+  function fish(r,opt={}){const g=blank();
+    fillEllipse(g,13,17,8.6,6,3);                       // corps poisson
+    // queue en éventail
+    tri(g,21,10,29,6,27,17,4); tri(g,21,23,29,27,27,16,4);
+    line(g,29,6,27,16,2); line(g,29,27,27,17,2);
+    // nageoire dorsale majestueuse
+    tri(g,10,6,16,12,6,12,5); px(g,10,5,10);
+    // nageoires ventrales
+    tri(g,10,24,6,28,14,24,5);
+    // moustaches (magicarpe)
+    if(opt.whiskers!==false){ line(g,5,17,2,14,5); line(g,5,18,2,21,5); }
+    texture(g,'scales');
+    eyes(g,8,8,15,3);
+    fillEllipse(g,5,19,1.8,1.4,8);                      // bouche ronde
+    px(g,5,19,7);
     return g;}
-  function dragon(r){const g=blank();
-    fillEllipse(g,10,15,5.4,6,3);
-    fillEllipse(g,10,8,4,3.6,3);
-    // ailes
-    tri(g,13,5,21,3,20,10,4); tri(g,13,7,20,11,18,5,4); line(g,21,3,20,10,2);
-    line(g,15,16,22,13,3); line(g,16,17,22,15,3); tri(g,22,12,23,16,21,16,5); // queue
-    rect(g,4,19,7,23,3); rect(g,12,19,15,23,3);
-    tri(g,8,3,9,6,11,5,5); tri(g,12,3,11,6,13,5,5); // cornes
-    texture(g,'scales',r);
-    eyes(g,7,13,7,2);
+  function serpent(r,opt={}){const g=blank();
+    // grand serpent de mer dressé en S
+    fillEllipse(g,11,8,5.2,4.6,3);                      // tête féroce
+    rect(g,9,12,15,15,3);
+    fillEllipse(g,15,17,5.4,4.4,3);
+    fillEllipse(g,13,24,6,4.6,3);
+    tri(g,22,25,29,21,27,29,4);                         // queue éventail
+    line(g,18,25,23,25,3,2);
+    // crocs et gueule
+    rect(g,5,8,8,10,8); px(g,6,10,6); px(g,8,10,6);
+    // moustaches barbillons
+    line(g,6,6,2,3,5); line(g,6,11,2,13,5);
+    // crête dorsale continue
+    for(let i=0;i<5;i++){ tri(g,15+i*2,12-i%2,17+i*2,15,13+i*2,15,5); }
+    tri(g,9,2,8,6,13,5,5); tri(g,15,2,14,6,11,5,5);     // cornes
+    texture(g,'scales');
+    eyes(g,9,13,7,3); brow(g,9,13,7);
     return g;}
-  function ghost(r){const g=blank();
-    fillEllipse(g,12,12,5.4,6,3);
-    // bas ondulé
-    rect(g,6,17,18,19,3); px(g,7,21,3);px(g,9,20,3);px(g,12,21,3);px(g,15,20,3);px(g,17,21,3);
-    fillEllipse(g,12,9,3,2.6,5); // motif accent front
-    eyes(g,9,15,11,2);
+  function bird(r,opt={}){const g=blank();
+    fillEllipse(g,15,19,6.2,6.8,3);                     // corps
+    fillEllipse(g,15,9,4.8,4.4,3);                      // tête
+    // bec pointu
+    tri(g,15,10,15,13,21,12,5); px(g,20,11,11);
+    // huppe stylée
+    tri(g,13,1,10,6,15,5,5); tri(g,16,2,14,6,18,5,4);
+    // ailes déployées
+    tri(g,6,13,1,22,10,20,4); tri(g,24,13,29,22,20,20,4);
+    line(g,4,19,9,19,2); line(g,26,19,21,19,2);
+    // ventre strié
+    fillEllipse(g,15,21,3.6,3.4,8);
+    // serres
+    rect(g,12,27,13,30,5); rect(g,17,27,18,30,5);
+    px(g,11,30,5); px(g,14,30,5); px(g,16,30,5); px(g,19,30,5);
+    // queue plumes
+    tri(g,15,25,11,31,19,31,2);
+    texture(g,'fur');
+    eyes(g,13,18,8,2);
     return g;}
-  function legend(r){const g=blank();
-    fillEllipse(g,12,13,4.6,5.6,3);
-    fillEllipse(g,12,6,3.4,3,3);
-    // anneau / rayons
-    const ray=[[2,6],[22,6],[2,18],[22,18],[12,1],[12,23],[1,12],[23,12],[5,3],[19,3],[5,21],[19,21]];
-    ray.forEach(([x,y])=>{px(g,x,y,5);});
-    rect(g,7,19,9,23,3); rect(g,15,19,17,23,3);
-    tri(g,12,1,9,4,12,4,5); tri(g,12,1,15,4,12,4,5);
-    eyes(g,9,15,6,2);
+  function bat(r,opt={}){const g=blank();
+    fillEllipse(g,16,15,4.6,5.6,3);                     // corps compact
+    // immenses ailes membranées
+    tri(g,11,11,1,7,3,20,4); tri(g,11,13,3,17,6,23,4);
+    tri(g,21,11,31,7,29,20,4); tri(g,21,13,29,17,26,23,4);
+    line(g,1,7,3,20,2); line(g,31,7,29,20,2);
+    line(g,4,10,6,18,2); line(g,28,10,26,18,2);
+    // oreilles
+    tri(g,12,5,14,10,16,8,3); tri(g,20,5,18,10,16,8,3);
+    px(g,13,6,8); px(g,19,6,8);
+    // gueule avec crocs
+    px(g,14,18,6); px(g,18,18,6);
+    mouth(g,16,17,2,true);
+    eyes(g,14,18,13,3);
+    // petites pattes
+    px(g,14,21,1); px(g,18,21,1);
+    return g;}
+  function ghost(r,opt={}){const g=blank();
+    fillEllipse(g,16,14,6.4,7,3);                       // masse spectrale
+    // bas ondulé en lambeaux
+    tri(g,10,19,8,26,13,21,3); tri(g,14,21,13,28,17,22,3); tri(g,18,21,19,28,22,20,3);
+    px(g,9,27,2); px(g,15,29,2); px(g,21,27,2);
+    // volutes latérales
+    fillEllipse(g,8,10,1.8,1.8,4); fillEllipse(g,25,12,1.6,1.6,4);
+    // motif front + bouche fantôme
+    fillEllipse(g,16,9,3,2.2,5);
+    mouth(g,16,18,2,true);
+    eyes(g,13,19,14,3);
+    return g;}
+  function sphinx(r,opt={}){const g=blank();
+    // corps de lion couché + tête coiffée (Pyrosphynx)
+    fillEllipse(g,17,22,9,5.4,3);
+    fillEllipse(g,11,11,5.2,4.8,3);
+    // coiffe pharaonique
+    tri(g,4,6,11,3,9,13,5); tri(g,18,6,11,3,13,13,5);
+    rect(g,9,3,13,5,5); px(g,11,3,10);
+    rect(g,10,6,12,7,1);
+    // pattes avant allongées
+    rect(g,6,24,9,29,3); rect(g,11,24,14,29,3);
+    claws(g,6,29,2); claws(g,11,29,2);
+    // queue flamme
+    line(g,25,20,29,14,3,2); tri(g,29,9,31,15,27,14,5); px(g,29,8,10);
+    // ailes repliées
+    tri(g,20,13,28,10,25,20,4);
+    texture(g,'scales');
+    eyes(g,9,14,10,3); brow(g,9,14,10);
+    return g;}
+  function crystalbeast(r,opt={}){const g=blank();
+    // créature cristalline à facettes (Cristoverne / Chlorovern)
+    tri(g,16,4,6,18,26,18,3);                           // grande facette centrale
+    tri(g,16,8,10,18,22,18,4);
+    tri(g,6,18,10,28,16,20,3); tri(g,26,18,22,28,16,20,3);
+    rect(g,10,20,22,26,3);
+    // pics de cristal
+    tri(g,8,10,10,16,5,16,5); tri(g,24,10,27,16,22,16,5);
+    tri(g,16,1,14,6,18,6,10);
+    // éclats internes
+    px(g,13,14,10); px(g,19,12,10); px(g,16,17,4); px(g,12,22,5); px(g,20,23,5);
+    texture(g,'metal');
+    eyes(g,13,19,15,3);
+    return g;}
+  function stormbird(r,opt={}){const g=blank();
+    // rapace de tempête aux ailes-éclairs (Tempestus/Stormaxis)
+    fillEllipse(g,16,16,5,6,3);
+    fillEllipse(g,16,7,4.2,3.8,3);
+    tri(g,16,8,16,11,21,10,5);                          // bec
+    // ailes en zigzag d'éclair
+    line(g,11,12,4,8,4,2); line(g,4,8,8,15,4,2); line(g,8,15,1,20,4,2);
+    line(g,21,12,28,8,4,2); line(g,28,8,24,15,4,2); line(g,24,15,31,20,4,2);
+    px(g,2,19,10); px(g,30,19,10);
+    // queue foudre
+    line(g,16,22,13,27,5,2); line(g,13,27,17,29,5); px(g,17,30,10);
+    // crête électrique
+    tri(g,13,1,12,5,16,4,5); tri(g,19,1,20,5,16,4,5);
+    texture(g,'fur');
+    eyes(g,14,19,6,3); brow(g,14,19,6);
+    return g;}
+  function voidbeast(r,opt={}){const g=blank();
+    // entité du néant : anneau sombre + noyau (Nulliverne/Nécroverne)
+    for(let a=0;a<64;a++){
+      const th=a/64*Math.PI*2;
+      const x=Math.round(16+Math.cos(th)*10), y=Math.round(15+Math.sin(th)*8.4);
+      px(g,x,y,3); px(g,x+(x<16?1:-1),y,2);
+    }
+    fillEllipse(g,16,15,4.6,4,3);                       // noyau
+    fillEllipse(g,16,15,2.4,2,5);
+    px(g,16,15,10);
+    // tentacules de vide
+    line(g,7,21,3,27,2,2); line(g,25,21,29,27,2,2); line(g,16,24,16,29,2,2);
+    px(g,3,28,5); px(g,29,28,5); px(g,16,30,5);
+    // fragments orbitaux
+    px(g,4,8,4); px(g,28,7,4); px(g,26,24,4); px(g,6,25,4);
+    eyes(g,14,18,14,2);
+    return g;}
+  function legend(r,opt={}){const g=blank();
+    // Arceus : équidé dressé avec anneau doré
+    fillEllipse(g,16,17,5.6,7,3);                       // corps élancé
+    fillEllipse(g,16,7,4,3.6,3);                        // tête fine
+    rect(g,14,10,18,13,3);                              // cou
+    // crinière / crête
+    tri(g,16,1,12,5,16,5,5); tri(g,16,1,20,5,16,5,5);
+    px(g,16,0,10);
+    // anneau doré autour du corps
+    for(let a=0;a<48;a++){
+      const th=a/48*Math.PI*2;
+      const x=Math.round(16+Math.cos(th)*11.5), y=Math.round(16+Math.sin(th)*5.6);
+      if(g[y]&&g[y][x]===0) px(g,x,y,5);
+    }
+    px(g,5,16,10); px(g,27,16,10);
+    // jambes fines
+    rect(g,11,24,13,30,3); rect(g,19,24,21,30,3);
+    px(g,11,30,5); px(g,19,30,5);                       // sabots dorés
+    // rayons divins
+    [[3,4],[29,4],[3,27],[29,27],[16,31]].forEach(([x,y])=>{px(g,x,y,5);});
+    eyes(g,14,18,6,2);
+    return g;}
+  // ─── Fossiles ───
+  function raptor(r,opt={}){const g=blank();
+    // vélociraptor dressé
+    fillEllipse(g,14,18,5.6,6,3);                       // corps penché
+    fillEllipse(g,10,8,4.6,4,3);                        // tête allongée
+    rect(g,10,11,15,15,3);                              // cou incliné
+    rect(g,4,7,7,10,3); px(g,4,9,1);                    // museau + narine
+    // mâchoire crantée
+    px(g,5,11,6); px(g,7,11,6); mouth(g,7,10,3);
+    // crête crânienne
+    tri(g,10,2,8,6,14,5,5);
+    // bras griffus courts
+    line(g,10,16,6,19,3,2); claws(g,5,20,2);
+    // jambes puissantes digitigrades
+    rect(g,10,23,13,26,3); rect(g,11,27,13,30,3);
+    rect(g,16,23,19,26,3); rect(g,17,27,19,30,3);
+    claws(g,10,30,2); claws(g,16,30,2);
+    // grande griffe en faucille
+    px(g,10,29,6); px(g,16,29,6);
+    // longue queue rigide
+    line(g,19,19,30,15,3,2); line(g,19,21,30,17,3,2);
+    // rayures dorsales
+    texture(g,'scales');
+    for(let i=0;i<4;i++) px(g,13+i*2,13+i,5);
+    eyes(g,8,12,7,3); brow(g,8,12,7);
+    return g;}
+  function ammonshell(r,opt={}){const g=blank();
+    // Cuirassaurus : ammonite blindée à tentacules
+    // coquille spiralée
+    fillEllipse(g,18,13,9,8.4,3);
+    fillEllipse(g,18,13,6.6,6,2);
+    fillEllipse(g,19,12,4.2,3.8,3);
+    fillEllipse(g,20,11,2,1.8,4);
+    // stries de coquille
+    line(g,18,5,18,8,1); line(g,25,9,22,11,1); line(g,26,16,23,15,1); line(g,20,21,20,18,1); line(g,11,17,14,15,1);
+    // tête cuirassée qui dépasse
+    fillEllipse(g,8,18,4,3.4,8);
+    rect(g,4,16,7,18,11);                               // casque acier
+    // tentacules
+    line(g,6,21,2,25,8,2); line(g,8,22,6,28,8,2); line(g,11,22,10,29,8,2); line(g,13,22,15,28,8,2);
+    px(g,2,26,2); px(g,6,29,2); px(g,10,30,2); px(g,15,29,2);
+    texture(g,'shell');
+    eyes(g,7,10,18,2);
+    return g;}
+  function ptero(r,opt={}){const g=blank();
+    // Aéroptéryx : ptérosaure des glaces
+    fillEllipse(g,16,17,4.6,4.8,3);                     // petit corps
+    fillEllipse(g,14,9,4,3.4,3);                        // tête
+    // long bec effilé
+    tri(g,14,9,14,12,22,11,5); px(g,21,10,11);
+    // crête arrière
+    tri(g,10,5,6,8,12,10,5);
+    // immenses ailes anguleuses
+    tri(g,12,13,1,4,4,18,4); tri(g,12,15,4,18,9,21,4);
+    tri(g,20,13,31,4,28,18,4); tri(g,20,15,28,18,23,21,4);
+    line(g,1,4,4,18,2); line(g,31,4,28,18,2);
+    line(g,6,8,8,16,2); line(g,26,8,24,16,2);
+    // givre sur les ailes
+    px(g,5,8,6); px(g,27,8,6); px(g,7,14,6); px(g,25,14,6);
+    // pattes repliées
+    px(g,14,22,1); px(g,18,22,1); px(g,14,23,5); px(g,18,23,5);
+    // queue courte
+    line(g,16,21,16,25,3);
+    texture(g,'scales');
+    eyes(g,12,16,8,2);
     return g;}
 
-  const ARCH={lizard,turtle,plant,rodent,bird,bat,psy,fighter,fish,dragon,ghost,legend};
-  const SPECIES_ARCH={
-    salamèche:'lizard',reptincel:'lizard',dracaufeu:'dragon',
-    bulbizarre:'plant',herbizarre:'plant',florizarre:'plant',
-    carapuce:'turtle',carabaffe:'turtle',tortank:'turtle',
-    pikachu:'rodent',raichu:'rodent',evoli:'rodent',
-    noctali:'ghost',machoc:'fighter',machopeur:'fighter',
-    abra:'psy',kadabra:'psy',magicarpe:'fish',léviator:'dragon',
-    roucool:'bird',roucoups:'bird',nosferapti:'bat',nosferalto:'bat',
-    arceus:'legend',
-    // fossiles
-    fossilraptor:'lizard', fossilcuirasse:'turtle', fossilailé:'dragon'
+  const ARCH={lizard,dragon,plantquad,turtle,rodent,fox,fighter,psy,fish,serpent,bird,bat,ghost,sphinx,crystalbeast,stormbird,voidbeast,legend,raptor,ammonshell,ptero};
+
+  // Table espèce → archétype + options de signature
+  const SPECIES={
+    salamèche:['lizard',{}], reptincel:['lizard',{crest:true}], dracaufeu:['dragon',{flame:true}],
+    bulbizarre:['plantquad',{}], herbizarre:['plantquad',{}], florizarre:['plantquad',{flower:true}],
+    carapuce:['turtle',{squirrelTail:true}], carabaffe:['turtle',{squirrelTail:true}], tortank:['turtle',{cannons:true}],
+    pikachu:['rodent',{}], raichu:['rodent',{}],
+    evoli:['fox',{}], noctali:['fox',{moon:true,rings:true}],
+    machoc:['fighter',{}], machopeur:['fighter',{}],
+    abra:['psy',{}], kadabra:['psy',{}],
+    magicarpe:['fish',{}], 'léviator':['serpent',{}],
+    roucool:['bird',{}], roucoups:['bird',{}],
+    nosferapti:['bat',{}], nosferalto:['bat',{}],
+    arceus:['legend',{}],
+    pyroverne:['dragon',{flame:true}], abyssion:['serpent',{}], tempestus:['stormbird',{}],
+    pyrosphynx:['sphinx',{}], chlorovern:['crystalbeast',{}], glaciatum:['stormbird',{}],
+    'nécroverne':['voidbeast',{}], maraxis:['serpent',{}], igniverne:['dragon',{flame:true}],
+    lumiverne:['crystalbeast',{}], cristoverne:['crystalbeast',{}], stormaxis:['stormbird',{}],
+    nulliverne:['voidbeast',{}],
+    fossilraptor:['raptor',{}], fossilcuirasse:['ammonshell',{}], 'fossilailé':['ptero',{}]
   };
   function archForType(types){const t=(types&&types[0])||'NORMAL';
-    return ({FEU:'lizard',EAU:'fish',PLANTE:'plant',ELEC:'rodent',VOL:'bird',POISON:'bat',PSY:'psy',COMBAT:'fighter',DRAGON:'dragon',TENEBRES:'ghost',GLACE:'legend',ACIER:'fighter',SOL:'turtle',NORMAL:'rodent'})[t]||'rodent';}
+    return ({FEU:'lizard',EAU:'fish',PLANTE:'plantquad',ELEC:'rodent',VOL:'bird',POISON:'bat',PSY:'psy',COMBAT:'fighter',DRAGON:'dragon',TENEBRES:'ghost',GLACE:'stormbird',ACIER:'fighter',SOL:'turtle',NORMAL:'fox'})[t]||'fox';}
 
   function buildGrid(id,types,legendary){
     const r=rng(hashStr(id));
-    const arch=SPECIES_ARCH[id]||(legendary?'legend':archForType(types));
-    const g=(ARCH[arch]||rodent)(r);
-    // évolutions plus grandes : +1 taille via épaississement déjà encodé dans l'archétype
-    shade(g);
+    const spec=SPECIES[id];
+    const archName=spec?spec[0]:(legendary?'legend':archForType(types));
+    const g=(ARCH[archName]||fox)(r, spec?spec[1]:{});
+    shade(g, ['ghost','voidbeast','crystalbeast','legend'].includes(archName));
     return g;
   }
 
@@ -1243,7 +1540,8 @@ const ASprite = (() => {
     const g=buildGrid(id,types,legendary);
     const o=outline(g);
     const P=palFor(types);
-    const COL={1:P[0],2:P[1],3:P[2],4:P[3],5:P[4],6:'#ffffff',7:'#0c0c16',8:P[3],9:'rgba(8,6,16,0.95)',10:'#ffffff'};
+    const dk=c=>{const n=parseInt(c.slice(1),16);const f=x=>Math.max(0,Math.floor(x*0.55));return '#'+[f(n>>16&255),f(n>>8&255),f(n&255)].map(x=>x.toString(16).padStart(2,'0')).join('');};
+    const COL={1:P[0],2:P[1],3:P[2],4:P[3],5:P[4],6:'#ffffff',7:'#0c0c16',8:'#f2e8cf',9:'rgba(8,6,16,0.95)',10:'#ffffff',11:dk(P[4]),12:'#cfc2a2'};
     const cell=size/GRID;
     const cv=document.createElement('canvas'); cv.width=size; cv.height=size;
     const cx=cv.getContext('2d'); cx.imageSmoothingEnabled=false;
@@ -6982,8 +7280,8 @@ function updateBattleUI() {
   // Sprites (pixel-art)
   const enemyEl = document.getElementById('enemy-pokemon-sprite');
   const playerEl = document.getElementById('player-pokemon-sprite');
-  enemyEl.innerHTML = `<img src="${spriteURL(wild,192)}" alt="" style="width:100%;height:100%;image-rendering:pixelated">`;
-  playerEl.innerHTML = `<img src="${spriteURL(playerPoke,192)}" alt="" style="width:100%;height:100%;image-rendering:pixelated">`;
+  enemyEl.innerHTML = `<img src="${spriteURL(wild,256)}" alt="" style="width:100%;height:100%;image-rendering:pixelated">`;
+  playerEl.innerHTML = `<img src="${spriteURL(playerPoke,256)}" alt="" style="width:100%;height:100%;image-rendering:pixelated">`;
 
   // Enemy HP
   document.getElementById('enemy-name').textContent = wild.name;
@@ -8534,7 +8832,7 @@ function drawWildSprites(cam) {
     }
 
     // Sprite pixel-art dessiné sur le monde
-    const drawSize = (isNear ? 30 : 26);
+    const drawSize = (isNear ? 34 : 30);
     const scale = 1 + Math.sin(ws.frame*0.08)*0.06 + (isAdjacent ? 0.08 : 0);
     const img = spriteCanvas(ws.enc.id, 64);
     ctx.save();
@@ -9081,6 +9379,18 @@ function createTitleStars() {
   }
 }
 createTitleStars();
+
+// Vrais sprites pixel-art sur l'écran titre
+(function fillTitleRow(){
+  const row = document.getElementById('title-pokemon-row');
+  if(!row) return;
+  [['salamèche',['FEU']],['bulbizarre',['PLANTE','POISON']],['carapuce',['EAU']],['pikachu',['ELEC']],['dracaufeu',['FEU','VOL']]].forEach(([id,t])=>{
+    const sp = document.createElement('span');
+    sp.className = 'title-poke';
+    sp.innerHTML = `<img src="${ASprite.dataURL(id,t,false,96)}" width="52" height="52" style="image-rendering:pixelated">`;
+    row.appendChild(sp);
+  });
+})();
 
 // ==================== RESPONSIVE SCALING ====================
 // Met le jeu à l'échelle pour remplir l'écran sans déformer les coordonnées internes.
